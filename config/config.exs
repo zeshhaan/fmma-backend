@@ -9,7 +9,8 @@ import Config
 
 config :fmma,
   ecto_repos: [Fmma.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  ash_domains: [Fmma.Facilities, Fmma.Accounts, Fmma.Inspections, Fmma.Admin]
 
 # Configures the endpoint
 config :fmma, FmmaWeb.Endpoint,

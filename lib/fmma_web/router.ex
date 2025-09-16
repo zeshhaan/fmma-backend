@@ -13,6 +13,11 @@ defmodule FmmaWeb.Router do
   pipeline :api do
     plug :accepts, ["json"]
   end
+  
+  pipeline :graphql do
+    plug :accepts, ["json"]
+    plug AshGraphql.Plug
+  end
 
   scope "/", FmmaWeb do
     pipe_through :browser
@@ -20,10 +25,21 @@ defmodule FmmaWeb.Router do
     get "/", PageController, :home
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", FmmaWeb do
-  #   pipe_through :api
-  # end
+  # API Routes (placeholder for future REST endpoints)
+  
+  # GraphQL Routes  
+  scope "/api" do
+    pipe_through :graphql
+    
+    forward "/graphql", Absinthe.Plug,
+      schema: FmmaWeb.Schema
+      
+    if Application.compile_env(:fmma, :dev_routes) do
+      forward "/graphiql", Absinthe.Plug.GraphiQL,
+        schema: FmmaWeb.Schema,
+        socket: FmmaWeb.UserSocket
+    end
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:fmma, :dev_routes) do
@@ -39,6 +55,14 @@ defmodule FmmaWeb.Router do
 
       live_dashboard "/dashboard", metrics: FmmaWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
+    end
+    
+    # AshAdmin for data management during development
+    import AshAdmin.Router
+    
+    scope "/admin" do
+      pipe_through :browser
+      ash_admin "/", domains: [Fmma.Facilities, Fmma.Accounts, Fmma.Inspections]
     end
   end
 end
