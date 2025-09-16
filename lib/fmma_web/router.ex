@@ -25,21 +25,27 @@ defmodule FmmaWeb.Router do
     get "/", PageController, :home
   end
 
-  # API Routes (placeholder for future REST endpoints)
-  
-  # GraphQL Routes  
-  scope "/api" do
-    pipe_through :graphql
+  # RPC Routes for TypeScript integration
+  scope "/rpc", FmmaWeb do
+    pipe_through :api
     
-    forward "/graphql", Absinthe.Plug,
-      schema: FmmaWeb.Schema
-      
-    if Application.compile_env(:fmma, :dev_routes) do
-      forward "/graphiql", Absinthe.Plug.GraphiQL,
-        schema: FmmaWeb.Schema,
-        socket: FmmaWeb.UserSocket
-    end
+    post "/run", RpcController, :run
+    post "/validate", RpcController, :validate
   end
+  
+  # GraphQL Routes (commented out - using RPC as primary API)
+  # scope "/api" do
+  #   pipe_through :graphql
+  #   
+  #   forward "/graphql", Absinthe.Plug,
+  #     schema: FmmaWeb.Schema
+  #     
+  #   if Application.compile_env(:fmma, :dev_routes) do
+  #     forward "/graphiql", Absinthe.Plug.GraphiQL,
+  #       schema: FmmaWeb.Schema,
+  #       socket: FmmaWeb.UserSocket
+  #   end
+  # end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:fmma, :dev_routes) do

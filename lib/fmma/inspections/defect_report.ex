@@ -32,6 +32,14 @@ defmodule Fmma.Inspections.DefectReport do
       create :create_defect_report, :create
       update :update_defect_report, :update
     end
+    subscriptions do
+      subscribe :defect_created do
+        action_types :create
+      end
+      subscribe :defect_updated do
+        action_types :update
+      end
+    end
   end
   
   attributes do

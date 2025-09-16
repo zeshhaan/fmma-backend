@@ -211,6 +211,44 @@ defmodule Fmma.Inspections.Inspection do
         |> (fn cs -> if defects, do: Ash.Changeset.change_attribute(cs, :defects_found, defects), else: cs end).()
       end
     end
+    
+    # Custom GPS validation action for mobile check-ins
+    action :validate_agent_location do
+      argument :agent_latitude, :decimal, allow_nil?: false
+      argument :agent_longitude, :decimal, allow_nil?: false
+      argument :school_id, :uuid, allow_nil?: false
+      
+      returns :map
+      
+      run fn input, _context ->
+        school_id = input.arguments.school_id
+        agent_lat = input.arguments.agent_latitude
+        agent_lng = input.arguments.agent_longitude
+        
+        # Get school coordinates
+        case Ash.get(Fmma.Facilities.School, school_id) do
+          {:ok, school} when not is_nil(school) ->
+            result = Fmma.Services.QrCodeService.validate_agent_location(
+              agent_lat, agent_lng, 
+              school.latitude, school.longitude, 
+              school.gps_radius_meters || 100
+            )
+            
+            case result do
+              {:ok, validation_data} ->
+                {:ok, Map.put(validation_data, :school_name, school.name)}
+              {:error, error_data} ->
+                {:ok, Map.put(error_data, :school_name, school.name)}
+            end
+            
+          {:ok, nil} ->
+            {:ok, %{within_range: false, error: "School not found"}}
+            
+          {:error, _} ->
+            {:ok, %{within_range: false, error: "Failed to validate location"}}
+        end
+      end
+    end
   end
   
   

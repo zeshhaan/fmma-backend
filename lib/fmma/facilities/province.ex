@@ -7,7 +7,7 @@ defmodule Fmma.Facilities.Province do
   use Ash.Resource,
     domain: Fmma.Facilities,
     data_layer: AshPostgres.DataLayer,
-    extensions: [AshGraphql.Resource, AshArchival.Resource, AshPaperTrail.Resource]
+    extensions: [AshArchival.Resource, AshPaperTrail.Resource]
   
   postgres do
     table "provinces"
@@ -20,17 +20,7 @@ defmodule Fmma.Facilities.Province do
     ignore_attributes [:inserted_at, :updated_at]
   end
   
-  graphql do
-    type :province
-    queries do
-      list :provinces, :read
-      get :province, :read
-    end
-    mutations do
-      create :create_province, :create
-      update :update_province, :update
-    end
-  end
+  # GraphQL configuration removed - using RPC as primary API
   
   attributes do
     uuid_primary_key :id

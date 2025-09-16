@@ -10,7 +10,10 @@ import Config
 config :fmma,
   ecto_repos: [Fmma.Repo],
   generators: [timestamp_type: :utc_datetime],
-  ash_domains: [Fmma.Facilities, Fmma.Accounts, Fmma.Inspections, Fmma.Admin]
+  ash_domains: [Fmma.Facilities, Fmma.Accounts, Fmma.Inspections, Fmma.Authentication, Fmma.Admin]
+
+# Enable AshGraphQL subscriptions for real-time updates
+config :ash_graphql, :subscriptions, true
 
 # Configures the endpoint
 config :fmma, FmmaWeb.Endpoint,

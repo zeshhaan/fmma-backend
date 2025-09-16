@@ -109,6 +109,23 @@ defmodule Fmma.Facilities.School do
       filter expr(is_active == true)
     end
     
+    update :generate_qr_code do
+      require_atomic? false  # QR code generation requires custom logic
+      
+      change fn changeset, _context ->
+        # Generate unique QR code for school gate
+        school_code = Ash.Changeset.get_attribute(changeset, :code)
+        school_id = Ash.Changeset.get_attribute(changeset, :id)
+        
+        if school_code && school_id do
+          qr_code = Fmma.Services.QrCodeService.generate_school_qr_code(school_id, school_code)
+          Ash.Changeset.change_attribute(changeset, :qr_code, qr_code)
+        else
+          changeset
+        end
+      end
+    end
+    
     read :by_location do
       argument :latitude, :decimal, allow_nil?: false
       argument :longitude, :decimal, allow_nil?: false
