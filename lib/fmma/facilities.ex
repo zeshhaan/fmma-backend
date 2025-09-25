@@ -38,6 +38,7 @@ defmodule Fmma.Facilities do
       rpc_action :get_school, :read
       rpc_action :create_school, :create
       rpc_action :update_school, :update
+      rpc_action :delete_school, :destroy
       rpc_action :get_active_schools, :active_schools
       rpc_action :generate_qr_code, :generate_qr_code
       rpc_action :get_school_by_qr, :by_qr_code
