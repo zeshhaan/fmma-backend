@@ -48,6 +48,10 @@ defmodule Fmma.Facilities.LayoutTemplate do
     has_many :buildings, Fmma.Facilities.Building do
       public? true
     end
+
+    has_many :external_areas, Fmma.Facilities.ExternalArea do
+      public? true
+    end
   end
   
   identities do

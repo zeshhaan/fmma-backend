@@ -99,16 +99,45 @@ defmodule Fmma.Inspections.Inspection do
   end
   
   actions do
-    defaults [:read, :update]
+    defaults [:destroy]
+
+    read :read do
+      primary? true
+      pagination do
+        required? true
+        offset? true
+        keyset? true
+        countable true
+        default_limit 25
+        max_page_size 100
+      end
+    end
     
     create :create do
       accept [:qr_code_scanned, :check_in_latitude, :check_in_longitude, :gps_accuracy_meters,
               :inspection_type, :task_assignment_id, :inspector_id, :school_id,
               :inspector_notes, :weather_conditions, :school_contact_person]
-      
+
       change set_attribute(:check_in_timestamp, &DateTime.utc_now/0)
       change set_attribute(:started_at, &DateTime.utc_now/0)
       primary? true
+    end
+
+    # Relaxed update action for web admin interface
+    update :update do
+      accept [:status, :inspection_type, :inspector_notes, :weather_conditions,
+              :school_contact_person, :access_issues_encountered, :rooms_inspected,
+              :assets_inspected, :defects_found, :total_rooms_to_inspect,
+              :total_assets_to_inspect, :inspector_digital_signature,
+              :school_admin_signature, :submission_complete]
+      primary? true
+    end
+
+    # Get single inspection by ID
+    read :by_id do
+      argument :id, :uuid, allow_nil?: false
+      filter expr(id == ^arg(:id))
+      get? true
     end
     
     read :by_inspector do
@@ -224,27 +253,45 @@ defmodule Fmma.Inspections.Inspection do
         school_id = input.arguments.school_id
         agent_lat = input.arguments.agent_latitude
         agent_lng = input.arguments.agent_longitude
-        
+
+        IO.puts("🔍 GPS VALIDATION DEBUG:")
+        IO.puts("📱 Agent Location: #{agent_lat}, #{agent_lng}")
+        IO.puts("🏫 School ID: #{school_id}")
+
         # Get school coordinates
         case Ash.get(Fmma.Facilities.School, school_id) do
           {:ok, school} when not is_nil(school) ->
+            IO.puts("🏫 School found: #{school.name}")
+            IO.puts("🏫 School Location: #{school.latitude}, #{school.longitude}")
+            IO.puts("📏 GPS Radius: #{school.gps_radius_meters || 100}m")
+
             result = Fmma.Services.QrCodeService.validate_agent_location(
-              agent_lat, agent_lng, 
-              school.latitude, school.longitude, 
+              agent_lat, agent_lng,
+              school.latitude, school.longitude,
               school.gps_radius_meters || 100
             )
-            
+
+            IO.puts("📊 Validation result: #{inspect(result)}")
+
             case result do
               {:ok, validation_data} ->
-                {:ok, Map.put(validation_data, :school_name, school.name)}
+                final_result = validation_data
+                |> Map.put(:school_name, school.name)
+                IO.puts("✅ Final validation result: #{inspect(final_result)}")
+                {:ok, final_result}
               {:error, error_data} ->
-                {:ok, Map.put(error_data, :school_name, school.name)}
+                final_result = error_data
+                |> Map.put(:school_name, school.name)
+                IO.puts("❌ Final error result: #{inspect(final_result)}")
+                {:ok, final_result}
             end
-            
+
           {:ok, nil} ->
+            IO.puts("❌ School not found in database")
             {:ok, %{within_range: false, error: "School not found"}}
-            
-          {:error, _} ->
+
+          {:error, error} ->
+            IO.puts("❌ Database error: #{inspect(error)}")
             {:ok, %{within_range: false, error: "Failed to validate location"}}
         end
       end
@@ -277,14 +324,10 @@ defmodule Fmma.Inspections.Inspection do
   end
   
   validations do
-    validate one_of(:assignment_type, ["routine", "follow_up", "emergency"])
     validate one_of(:inspection_type, ["hse", "mep", "civil", "multi"])
-    validate one_of(:priority_level, ["normal", "urgent", "critical"])
     validate one_of(:status, ["started", "in_progress", "completed", "submitted"])
-    validate numericality(:completion_percentage, greater_than_or_equal_to: 0, less_than_or_equal_to: 100)
     validate numericality(:check_in_latitude, greater_than_or_equal_to: -90, less_than_or_equal_to: 90)
     validate numericality(:check_in_longitude, greater_than_or_equal_to: -180, less_than_or_equal_to: 180)
     validate numericality(:gps_accuracy_meters, greater_than: 0)
-    validate numericality(:estimated_duration_minutes, greater_than: 0)
   end
 end

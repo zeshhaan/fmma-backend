@@ -98,8 +98,11 @@ defmodule Fmma.Inspections.DefectCode do
     end
   end
   
+  alias Fmma.Facilities.AssetTypes
+
   validations do
     validate one_of(:category, ["civil", "mep", "ffe", "soft_services"])
+    validate one_of(:asset_type, AssetTypes.all_asset_types())
     validate one_of(:severity_level, ["low", "medium", "high"])
     validate one_of(:repair_urgency, ["immediate", "within_cycle", "next_cycle"])
     validate one_of(:estimated_cost_range, ["low", "medium", "high", "critical"])

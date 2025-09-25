@@ -15,6 +15,18 @@ config :fmma,
 # Enable AshGraphQL subscriptions for real-time updates
 config :ash_graphql, :subscriptions, true
 
+# Configure ash_typescript for v0.3.x
+config :ash_typescript,
+  output_file: "../../web-1/web/src/lib/ash_rpc.ts",
+  run_endpoint: "/rpc/run",
+  validate_endpoint: "/rpc/validate",
+  input_field_formatter: :camel_case,
+  output_field_formatter: :camel_case,
+  require_tenant_parameters: false,
+  generate_zod_schemas: false,
+  generate_phx_channel_rpc_actions: false,
+  generate_validation_functions: true
+
 # Configures the endpoint
 config :fmma, FmmaWeb.Endpoint,
   url: [host: "localhost"],
@@ -63,6 +75,9 @@ config :logger, :default_formatter,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+
+# Configure Jason to handle Decimal encoding for AshPaperTrail
+config :jason, :encode_atoms, true
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

@@ -108,32 +108,10 @@ defmodule Fmma.Facilities.Asset do
     end
   end
   
-  # Define asset types based on FMMA specification
-  @civil_assets [
-    "wall", "ceiling", "floor", "door", "window", "roof", "plaster", 
-    "paint", "tile", "stairs", "handrail"
-  ]
-  
-  @mep_assets [
-    "air_conditioner", "hvac_unit", "duct", "fan", "light_fixture", 
-    "switch", "socket", "electrical_panel", "wiring", "faucet", 
-    "toilet", "sink", "pipe", "drain", "water_heater", "pump"
-  ]
-  
-  @ffe_assets [
-    "desk", "chair", "board", "shelf", "cabinet", "wardrobe", 
-    "projector", "computer", "printer", "tv", "speaker"
-  ]
-  
-  @soft_service_assets [
-    "fire_extinguisher", "emergency_light", "exit_sign", "cctv_camera", 
-    "access_control", "alarm", "intercom"
-  ]
-  
-  @all_asset_types @civil_assets ++ @mep_assets ++ @ffe_assets ++ @soft_service_assets
-  
+  alias Fmma.Facilities.AssetTypes
+
   validations do
-    validate one_of(:asset_type, @all_asset_types)
+    validate one_of(:asset_type, AssetTypes.all_asset_types())
     validate one_of(:asset_category, ["civil", "mep", "ffe", "soft_services"])
     validate one_of(:condition_status, ["excellent", "good", "fair", "poor", "critical"])
     validate one_of(:maintenance_schedule, ["daily", "weekly", "monthly", "quarterly", "annually", "as_needed"])

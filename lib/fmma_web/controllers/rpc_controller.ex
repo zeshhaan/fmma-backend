@@ -15,4 +15,9 @@ defmodule FmmaWeb.RpcController do
     result = AshTypescript.Rpc.validate_action(:fmma, conn, params)
     json(conn, result)
   end
+
+  def options(conn, _params) do
+    # Handle CORS preflight requests
+    send_resp(conn, 200, "")
+  end
 end

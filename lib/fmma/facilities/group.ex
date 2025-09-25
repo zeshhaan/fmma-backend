@@ -52,7 +52,19 @@ defmodule Fmma.Facilities.Group do
   end
   
   actions do
-    defaults [:read, :update, :destroy]
+    defaults [:update, :destroy]
+
+    read :read do
+      primary? true
+      pagination do
+        required? true
+        offset? true
+        keyset? true
+        countable true
+        default_limit 50
+        max_page_size 200
+      end
+    end
     
     create :create do
       accept [:name, :code, :description, :cluster_id]

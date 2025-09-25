@@ -40,9 +40,10 @@ defmodule Fmma.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:usage_rules, "~> 0.1"},
+      {:usage_rules, "~> 0.1", only: [:dev]},
       {:nimble_csv, "~> 1.2"},
       {:eqrcode, "~> 0.1.10"},
+      {:cors_plug, "~> 3.0"},
       {:ash_ai, "~> 0.2"},
       {:picosat_elixir, "~> 0.2"},
       {:absinthe_phoenix, "~> 2.0"},
@@ -51,7 +52,7 @@ defmodule Fmma.MixProject do
       {:ash_paper_trail, "~> 0.5"},
       {:ash_authentication_phoenix, "~> 2.0"},
       {:ash_authentication, "~> 4.0"},
-      {:ash_typescript, "~> 0.1"},
+      {:ash_typescript, github: "ash-project/ash_typescript"},
       {:ash_admin, "~> 0.13"},
       {:ash_postgres, "~> 2.0"},
       {:ash_graphql, "~> 1.0"},

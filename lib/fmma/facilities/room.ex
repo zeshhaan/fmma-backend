@@ -72,6 +72,17 @@ defmodule Fmma.Facilities.Room do
       filter expr(zone_id == ^arg(:zone_id))
     end
     
+    read :by_building do
+      argument :building_id, :uuid, allow_nil?: false
+      filter expr(zone.building_id == ^arg(:building_id))
+    end
+    
+    read :by_floor do
+      argument :building_id, :uuid, allow_nil?: false
+      argument :floor_number, :integer, allow_nil?: false
+      filter expr(zone.building_id == ^arg(:building_id) and zone.floor_number == ^arg(:floor_number))
+    end
+    
     read :by_room_type do
       argument :room_type, :string, allow_nil?: false
       filter expr(room_type == ^arg(:room_type))

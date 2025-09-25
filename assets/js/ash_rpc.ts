@@ -3,11 +3,11 @@
 
 
 
-type AshDate = string;
-type Decimal = string;
-type Time = string;
-type UUID = string;
-type UtcDateTime = string;
+export type AshDate = string;
+export type Decimal = string;
+export type Time = string;
+export type UUID = string;
+export type UtcDateTime = string;
 
 // FmmaFacilitiesProvince Schema
 export type FmmaFacilitiesProvinceResourceSchema = {
@@ -52,6 +52,25 @@ export type FmmaFacilitiesGroupResourceSchema = {
 
 
 
+// FmmaFacilitiesLayoutTemplate Schema
+export type FmmaFacilitiesLayoutTemplateResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "name" | "code" | "description" | "schoolType" | "capacityStudents" | "totalAreaSqm" | "blueprintUrl";
+  id: UUID;
+  name: string;
+  code: string;
+  description: string | null;
+  schoolType: string;
+  capacityStudents: number | null;
+  totalAreaSqm: Decimal | null;
+  blueprintUrl: string | null;
+  schools: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesSchoolResourceSchema; };
+  buildings: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesBuildingResourceSchema; };
+  externalAreas: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesExternalAreaResourceSchema; };
+};
+
+
+
 // FmmaFacilitiesSchool Schema
 export type FmmaFacilitiesSchoolResourceSchema = {
   __type: "Resource";
@@ -78,6 +97,7 @@ export type FmmaFacilitiesSchoolResourceSchema = {
   groupId: UUID;
   layoutTemplateId: UUID | null;
   group: { __type: "Relationship"; __resource: FmmaFacilitiesGroupResourceSchema; };
+  layoutTemplate: { __type: "Relationship"; __resource: FmmaFacilitiesLayoutTemplateResourceSchema | null; };
   buildings: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesBuildingResourceSchema; };
 };
 
@@ -100,6 +120,7 @@ export type FmmaFacilitiesBuildingResourceSchema = {
   schoolId: UUID | null;
   layoutTemplateId: UUID | null;
   school: { __type: "Relationship"; __resource: FmmaFacilitiesSchoolResourceSchema | null; };
+  layoutTemplate: { __type: "Relationship"; __resource: FmmaFacilitiesLayoutTemplateResourceSchema | null; };
   zones: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesZoneResourceSchema; };
 };
 
@@ -166,14 +187,185 @@ export type FmmaFacilitiesAssetResourceSchema = {
 
 
 
+// FmmaFacilitiesInspectionRoute Schema
+export type FmmaFacilitiesInspectionRouteResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "name" | "code" | "version" | "description" | "totalEstimatedMinutes" | "totalCheckpoints" | "routeDifficulty" | "startLocationType" | "endLocationType" | "optimizationStrategy" | "isApproved" | "approvedByUserId" | "approvedAt" | "isActive" | "layoutTemplateId" | "approvedById";
+  id: UUID;
+  name: string;
+  code: string;
+  version: string | null;
+  description: string | null;
+  totalEstimatedMinutes: number;
+  totalCheckpoints: number;
+  routeDifficulty: string | null;
+  startLocationType: string | null;
+  endLocationType: string | null;
+  optimizationStrategy: string | null;
+  isApproved: boolean | null;
+  approvedByUserId: UUID | null;
+  approvedAt: UtcDateTime | null;
+  isActive: boolean | null;
+  layoutTemplateId: UUID;
+  approvedById: UUID | null;
+  layoutTemplate: { __type: "Relationship"; __resource: FmmaFacilitiesLayoutTemplateResourceSchema; };
+  approvedBy: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema | null; };
+  routeSteps: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesInspectionRouteStepResourceSchema; };
+};
+
+
+
+// FmmaFacilitiesInspectionRouteStep Schema
+export type FmmaFacilitiesInspectionRouteStepResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "stepOrder" | "stepName" | "stepCode" | "stepType" | "buildingId" | "zoneId" | "roomId" | "locationDescription" | "instructions" | "estimatedMinutes" | "priorityLevel" | "expectedAssetCount" | "expectedAssetTypes" | "mandatoryChecks" | "photoRequired" | "photoTypesRequired" | "minPhotosRequired" | "gpsWaypointLat" | "gpsWaypointLng" | "navigationNotes" | "completionCriteria" | "isOptional" | "skipConditions" | "inspectionRouteId";
+  id: UUID;
+  stepOrder: number;
+  stepName: string;
+  stepCode: string;
+  stepType: string;
+  buildingId: UUID | null;
+  zoneId: UUID | null;
+  roomId: UUID | null;
+  locationDescription: string | null;
+  instructions: string;
+  estimatedMinutes: number;
+  priorityLevel: string | null;
+  expectedAssetCount: number | null;
+  expectedAssetTypes: Array<string> | null;
+  mandatoryChecks: Array<string> | null;
+  photoRequired: boolean | null;
+  photoTypesRequired: Array<string> | null;
+  minPhotosRequired: number | null;
+  gpsWaypointLat: Decimal | null;
+  gpsWaypointLng: Decimal | null;
+  navigationNotes: string | null;
+  completionCriteria: string | null;
+  isOptional: boolean | null;
+  skipConditions: string | null;
+  inspectionRouteId: UUID;
+  inspectionRoute: { __type: "Relationship"; __resource: FmmaFacilitiesInspectionRouteResourceSchema; };
+  building: { __type: "Relationship"; __resource: FmmaFacilitiesBuildingResourceSchema | null; };
+  zone: { __type: "Relationship"; __resource: FmmaFacilitiesZoneResourceSchema | null; };
+  room: { __type: "Relationship"; __resource: FmmaFacilitiesRoomResourceSchema | null; };
+};
+
+
+
+// FmmaFacilitiesAssetTemplate Schema
+export type FmmaFacilitiesAssetTemplateResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "templateName" | "templateCode" | "version" | "assetType" | "assetCategory" | "manufacturerSpecs" | "modelNumber" | "standardBrand" | "complianceStandards" | "mandatoryCertifications" | "safetyRequirements" | "expectedLifespanYears" | "maintenanceSchedule" | "maintenanceInstructions" | "replacementCriteria" | "inspectionFrequency" | "inspectionChecklist" | "commonDefectCodes" | "criticalFailureSigns" | "estimatedUnitCost" | "procurementCategory" | "supplierSpecifications" | "schoolsUsingCount" | "totalAssetsDeployed" | "isApproved" | "isActive" | "targetRoomTypeId";
+  id: UUID;
+  templateName: string;
+  templateCode: string;
+  version: string | null;
+  assetType: string;
+  assetCategory: string;
+  manufacturerSpecs: string | null;
+  modelNumber: string | null;
+  standardBrand: string | null;
+  complianceStandards: Array<string> | null;
+  mandatoryCertifications: Array<string> | null;
+  safetyRequirements: string | null;
+  expectedLifespanYears: number | null;
+  maintenanceSchedule: string;
+  maintenanceInstructions: string | null;
+  replacementCriteria: string | null;
+  inspectionFrequency: string;
+  inspectionChecklist: Array<string> | null;
+  commonDefectCodes: Array<string> | null;
+  criticalFailureSigns: Array<string> | null;
+  estimatedUnitCost: Decimal | null;
+  procurementCategory: string | null;
+  supplierSpecifications: string | null;
+  schoolsUsingCount: number | null;
+  totalAssetsDeployed: number | null;
+  isApproved: boolean | null;
+  isActive: boolean | null;
+  targetRoomTypeId: UUID | null;
+  targetRoomType: { __type: "Relationship"; __resource: FmmaFacilitiesRoomResourceSchema | null; };
+};
+
+
+
+// FmmaFacilitiesExternalArea Schema
+export type FmmaFacilitiesExternalAreaResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "name" | "code" | "areaType" | "areaSqm" | "hasLighting" | "hasSecurityCameras" | "accessControlType" | "maintenancePriority" | "description" | "layoutTemplateId";
+  id: UUID;
+  name: string;
+  code: string;
+  areaType: string;
+  areaSqm: Decimal | null;
+  hasLighting: boolean | null;
+  hasSecurityCameras: boolean | null;
+  accessControlType: string | null;
+  maintenancePriority: string | null;
+  description: string | null;
+  layoutTemplateId: UUID;
+  layoutTemplate: { __type: "Relationship"; __resource: FmmaFacilitiesLayoutTemplateResourceSchema; };
+  externalSections: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesExternalSectionResourceSchema; };
+};
+
+
+
+// FmmaFacilitiesExternalSection Schema
+export type FmmaFacilitiesExternalSectionResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "name" | "code" | "sectionType" | "areaSqm" | "surfaceType" | "drainageType" | "accessibilityCompliant" | "requiresSpecialAccess" | "inspectionFrequency" | "description" | "externalAreaId";
+  id: UUID;
+  name: string;
+  code: string;
+  sectionType: string;
+  areaSqm: Decimal | null;
+  surfaceType: string | null;
+  drainageType: string | null;
+  accessibilityCompliant: boolean | null;
+  requiresSpecialAccess: boolean | null;
+  inspectionFrequency: string | null;
+  description: string | null;
+  externalAreaId: UUID;
+  externalArea: { __type: "Relationship"; __resource: FmmaFacilitiesExternalAreaResourceSchema; };
+  externalAssets: { __type: "Relationship"; __array: true; __resource: FmmaFacilitiesExternalAssetResourceSchema; };
+};
+
+
+
+// FmmaFacilitiesExternalAsset Schema
+export type FmmaFacilitiesExternalAssetResourceSchema = {
+  __type: "Resource";
+  __primitiveFields: "id" | "name" | "code" | "assetType" | "assetCategory" | "brand" | "model" | "serialNumber" | "installationDate" | "warrantyExpiryDate" | "conditionStatus" | "maintenanceSchedule" | "weatherProtectionRating" | "securityLevel" | "isSafetyCritical" | "isMonitored" | "inspectionNotes" | "externalSectionId";
+  id: UUID;
+  name: string;
+  code: string;
+  assetType: string;
+  assetCategory: string;
+  brand: string | null;
+  model: string | null;
+  serialNumber: string | null;
+  installationDate: AshDate | null;
+  warrantyExpiryDate: AshDate | null;
+  conditionStatus: string | null;
+  maintenanceSchedule: string | null;
+  weatherProtectionRating: string | null;
+  securityLevel: string | null;
+  isSafetyCritical: boolean | null;
+  isMonitored: boolean | null;
+  inspectionNotes: string | null;
+  externalSectionId: UUID;
+  externalSection: { __type: "Relationship"; __resource: FmmaFacilitiesExternalSectionResourceSchema; };
+};
+
+
+
 // FmmaAccountsUser Schema
 export type FmmaAccountsUserResourceSchema = {
   __type: "Resource";
-  __primitiveFields: "id" | "email" | "firstName" | "lastName" | "phone" | "role" | "employeeId" | "department" | "biometricEnabled" | "avatarUrl" | "isActive" | "lastLoginAt" | "passwordChangedAt" | "assignedProvinceId" | "assignedClusterIds" | "assignedGroupIds";
+  __primitiveFields: "id" | "email" | "name" | "phone" | "role" | "employeeId" | "department" | "biometricEnabled" | "avatarUrl" | "isActive" | "lastLoginAt" | "passwordChangedAt" | "assignedProvinceId" | "assignedClusterIds" | "assignedGroupIds";
   id: UUID;
   email: string;
-  firstName: string;
-  lastName: string;
+  name: string;
   phone: string | null;
   role: string;
   employeeId: string;
@@ -215,7 +407,7 @@ export type FmmaInspectionsDefectCodeResourceSchema = {
 // FmmaInspectionsTaskAssignment Schema
 export type FmmaInspectionsTaskAssignmentResourceSchema = {
   __type: "Resource";
-  __primitiveFields: "id" | "assignmentType" | "inspectionType" | "priorityLevel" | "scheduledDate" | "scheduledStartTime" | "scheduledEndTime" | "estimatedDurationMinutes" | "status" | "actualStartTime" | "actualEndTime" | "completionPercentage" | "assignedByUserId" | "notes" | "specialInstructions" | "assignedInspectorId" | "assignedSchoolId" | "assignedById";
+  __primitiveFields: "id" | "assignmentType" | "inspectionType" | "priorityLevel" | "scheduledDate" | "scheduledStartTime" | "scheduledEndTime" | "estimatedDurationMinutes" | "status" | "actualStartTime" | "actualEndTime" | "completionPercentage" | "notes" | "specialInstructions" | "assignedInspectorId" | "assignedSchoolId" | "assignedById";
   id: UUID;
   assignmentType: string;
   inspectionType: string;
@@ -228,7 +420,6 @@ export type FmmaInspectionsTaskAssignmentResourceSchema = {
   actualStartTime: UtcDateTime | null;
   actualEndTime: UtcDateTime | null;
   completionPercentage: number | null;
-  assignedByUserId: UUID;
   notes: string | null;
   specialInstructions: string | null;
   assignedInspectorId: UUID;
@@ -367,45 +558,6 @@ export type FmmaInspectionsInspectionPhotoResourceSchema = {
 
 
 
-// FmmaInspectionsInspection Schema
-export type FmmaInspectionsInspectionResourceSchema = {
-  __type: "Resource";
-  __primitiveFields: "id" | "qrCodeScanned" | "checkInLatitude" | "checkInLongitude" | "gpsAccuracyMeters" | "checkInTimestamp" | "status" | "inspectionType" | "startedAt" | "completedAt" | "submittedAt" | "totalRoomsToInspect" | "roomsInspected" | "totalAssetsToInspect" | "assetsInspected" | "defectsFound" | "inspectorNotes" | "weatherConditions" | "schoolContactPerson" | "accessIssuesEncountered" | "inspectorDigitalSignature" | "schoolAdminSignature" | "submissionComplete" | "taskAssignmentId" | "inspectorId" | "schoolId";
-  id: UUID;
-  qrCodeScanned: string;
-  checkInLatitude: Decimal;
-  checkInLongitude: Decimal;
-  gpsAccuracyMeters: Decimal | null;
-  checkInTimestamp: UtcDateTime;
-  status: string | null;
-  inspectionType: string;
-  startedAt: UtcDateTime;
-  completedAt: UtcDateTime | null;
-  submittedAt: UtcDateTime | null;
-  totalRoomsToInspect: number | null;
-  roomsInspected: number | null;
-  totalAssetsToInspect: number | null;
-  assetsInspected: number | null;
-  defectsFound: number | null;
-  inspectorNotes: string | null;
-  weatherConditions: string | null;
-  schoolContactPerson: string | null;
-  accessIssuesEncountered: string | null;
-  inspectorDigitalSignature: string | null;
-  schoolAdminSignature: string | null;
-  submissionComplete: boolean | null;
-  taskAssignmentId: UUID;
-  inspectorId: UUID;
-  schoolId: UUID;
-  taskAssignment: { __type: "Relationship"; __resource: FmmaInspectionsTaskAssignmentResourceSchema; };
-  inspector: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema; };
-  school: { __type: "Relationship"; __resource: FmmaFacilitiesSchoolResourceSchema; };
-  defectReports: { __type: "Relationship"; __array: true; __resource: FmmaInspectionsDefectReportResourceSchema; };
-  photos: { __type: "Relationship"; __array: true; __resource: FmmaInspectionsInspectionPhotoResourceSchema; };
-};
-
-
-
 // FmmaAuthenticationInviteCode Schema
 export type FmmaAuthenticationInviteCodeResourceSchema = {
   __type: "Resource";
@@ -438,10 +590,15 @@ export type FmmaAuthenticationInviteCodeResourceSchema = {
 // FmmaAuthenticationDeviceRegistration Schema
 export type FmmaAuthenticationDeviceRegistrationResourceSchema = {
   __type: "Resource";
-  __primitiveFields: "id" | "registrationCode" | "status" | "deviceId" | "deviceModel" | "deviceOsVersion" | "appVersion" | "fingerprintTemplateHash" | "deviceBoundAt" | "lastUsedAt" | "lastLocationLat" | "lastLocationLng" | "locationUpdatedAt" | "expiresAt" | "isActive" | "revokedReason" | "revokedAt" | "agentId" | "createdById";
+  __primitiveFields: "id" | "status" | "approvalNotes" | "agentName" | "agentPhone" | "agentEmail" | "employeeId" | "department" | "deviceId" | "deviceModel" | "deviceOsVersion" | "appVersion" | "fingerprintTemplateHash" | "deviceBoundAt" | "lastUsedAt" | "lastLocationLat" | "lastLocationLng" | "locationUpdatedAt" | "requestedAt" | "approvedAt" | "rejectedAt" | "isActive" | "revokedReason" | "revokedAt" | "deviceLastSeen" | "autoExpireDays" | "requiresLocationValidation" | "agentId" | "approvedById";
   id: UUID;
-  registrationCode: string;
   status: string | null;
+  approvalNotes: string | null;
+  agentName: string | null;
+  agentPhone: string | null;
+  agentEmail: string | null;
+  employeeId: string | null;
+  department: string | null;
   deviceId: string | null;
   deviceModel: string | null;
   deviceOsVersion: string | null;
@@ -452,14 +609,19 @@ export type FmmaAuthenticationDeviceRegistrationResourceSchema = {
   lastLocationLat: Decimal | null;
   lastLocationLng: Decimal | null;
   locationUpdatedAt: UtcDateTime | null;
-  expiresAt: UtcDateTime;
+  requestedAt: UtcDateTime | null;
+  approvedAt: UtcDateTime | null;
+  rejectedAt: UtcDateTime | null;
   isActive: boolean | null;
   revokedReason: string | null;
   revokedAt: UtcDateTime | null;
-  agentId: UUID;
-  createdById: UUID;
-  agent: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema; };
-  createdBy: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema; };
+  deviceLastSeen: UtcDateTime | null;
+  autoExpireDays: number | null;
+  requiresLocationValidation: boolean | null;
+  agentId: UUID | null;
+  approvedById: UUID | null;
+  agent: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema | null; };
+  approvedBy: { __type: "Relationship"; __resource: FmmaAccountsUserResourceSchema | null; };
 };
 
 
@@ -602,6 +764,75 @@ export type FmmaFacilitiesGroupFilterInput = {
   cluster?: FmmaFacilitiesClusterFilterInput;
 
   schools?: FmmaFacilitiesSchoolFilterInput;
+
+};
+export type FmmaFacilitiesLayoutTemplateFilterInput = {
+  and?: Array<FmmaFacilitiesLayoutTemplateFilterInput>;
+  or?: Array<FmmaFacilitiesLayoutTemplateFilterInput>;
+  not?: Array<FmmaFacilitiesLayoutTemplateFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  name?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  code?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  description?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  schoolType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  capacityStudents?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  totalAreaSqm?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  blueprintUrl?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+
+  schools?: FmmaFacilitiesSchoolFilterInput;
+
+  buildings?: FmmaFacilitiesBuildingFilterInput;
+
+  externalAreas?: FmmaFacilitiesExternalAreaFilterInput;
 
 };
 export type FmmaFacilitiesSchoolFilterInput = {
@@ -757,6 +988,8 @@ export type FmmaFacilitiesSchoolFilterInput = {
 
   group?: FmmaFacilitiesGroupFilterInput;
 
+  layoutTemplate?: FmmaFacilitiesLayoutTemplateFilterInput;
+
   buildings?: FmmaFacilitiesBuildingFilterInput;
 
 };
@@ -859,6 +1092,8 @@ export type FmmaFacilitiesBuildingFilterInput = {
 
 
   school?: FmmaFacilitiesSchoolFilterInput;
+
+  layoutTemplate?: FmmaFacilitiesLayoutTemplateFilterInput;
 
   zones?: FmmaFacilitiesZoneFilterInput;
 
@@ -1103,6 +1338,796 @@ export type FmmaFacilitiesAssetFilterInput = {
   room?: FmmaFacilitiesRoomFilterInput;
 
 };
+export type FmmaFacilitiesInspectionRouteFilterInput = {
+  and?: Array<FmmaFacilitiesInspectionRouteFilterInput>;
+  or?: Array<FmmaFacilitiesInspectionRouteFilterInput>;
+  not?: Array<FmmaFacilitiesInspectionRouteFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  name?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  code?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  version?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  description?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  totalEstimatedMinutes?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  totalCheckpoints?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  routeDifficulty?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  startLocationType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  endLocationType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  optimizationStrategy?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  isApproved?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  approvedByUserId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  approvedAt?: {
+    eq?: UtcDateTime;
+    notEq?: UtcDateTime;
+    greaterThan?: UtcDateTime;
+    greaterThanOrEqual?: UtcDateTime;
+    lessThan?: UtcDateTime;
+    lessThanOrEqual?: UtcDateTime;
+    in?: Array<UtcDateTime>;
+  };
+
+  isActive?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  layoutTemplateId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  approvedById?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  layoutTemplate?: FmmaFacilitiesLayoutTemplateFilterInput;
+
+  approvedBy?: FmmaAccountsUserFilterInput;
+
+  routeSteps?: FmmaFacilitiesInspectionRouteStepFilterInput;
+
+};
+export type FmmaFacilitiesInspectionRouteStepFilterInput = {
+  and?: Array<FmmaFacilitiesInspectionRouteStepFilterInput>;
+  or?: Array<FmmaFacilitiesInspectionRouteStepFilterInput>;
+  not?: Array<FmmaFacilitiesInspectionRouteStepFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  stepOrder?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  stepName?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  stepCode?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  stepType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  buildingId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  zoneId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  roomId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  locationDescription?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  instructions?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  estimatedMinutes?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  priorityLevel?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  expectedAssetCount?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  expectedAssetTypes?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  mandatoryChecks?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  photoRequired?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  photoTypesRequired?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  minPhotosRequired?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  gpsWaypointLat?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  gpsWaypointLng?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  navigationNotes?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  completionCriteria?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  isOptional?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  skipConditions?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  inspectionRouteId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  inspectionRoute?: FmmaFacilitiesInspectionRouteFilterInput;
+
+  building?: FmmaFacilitiesBuildingFilterInput;
+
+  zone?: FmmaFacilitiesZoneFilterInput;
+
+  room?: FmmaFacilitiesRoomFilterInput;
+
+};
+export type FmmaFacilitiesAssetTemplateFilterInput = {
+  and?: Array<FmmaFacilitiesAssetTemplateFilterInput>;
+  or?: Array<FmmaFacilitiesAssetTemplateFilterInput>;
+  not?: Array<FmmaFacilitiesAssetTemplateFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  templateName?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  templateCode?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  version?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  assetType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  assetCategory?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  manufacturerSpecs?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  modelNumber?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  standardBrand?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  complianceStandards?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  mandatoryCertifications?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  safetyRequirements?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  expectedLifespanYears?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  maintenanceSchedule?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  maintenanceInstructions?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  replacementCriteria?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  inspectionFrequency?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  inspectionChecklist?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  commonDefectCodes?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  criticalFailureSigns?: {
+    eq?: Array<string>;
+    notEq?: Array<string>;
+    in?: Array<Array<string>>;
+  };
+
+  estimatedUnitCost?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  procurementCategory?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  supplierSpecifications?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  schoolsUsingCount?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  totalAssetsDeployed?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  isApproved?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  isActive?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  targetRoomTypeId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  targetRoomType?: FmmaFacilitiesRoomFilterInput;
+
+};
+export type FmmaFacilitiesExternalAreaFilterInput = {
+  and?: Array<FmmaFacilitiesExternalAreaFilterInput>;
+  or?: Array<FmmaFacilitiesExternalAreaFilterInput>;
+  not?: Array<FmmaFacilitiesExternalAreaFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  name?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  code?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  areaType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  areaSqm?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  hasLighting?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  hasSecurityCameras?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  accessControlType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  maintenancePriority?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  description?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  layoutTemplateId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  layoutTemplate?: FmmaFacilitiesLayoutTemplateFilterInput;
+
+  externalSections?: FmmaFacilitiesExternalSectionFilterInput;
+
+};
+export type FmmaFacilitiesExternalSectionFilterInput = {
+  and?: Array<FmmaFacilitiesExternalSectionFilterInput>;
+  or?: Array<FmmaFacilitiesExternalSectionFilterInput>;
+  not?: Array<FmmaFacilitiesExternalSectionFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  name?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  code?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  sectionType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  areaSqm?: {
+    eq?: Decimal;
+    notEq?: Decimal;
+    greaterThan?: Decimal;
+    greaterThanOrEqual?: Decimal;
+    lessThan?: Decimal;
+    lessThanOrEqual?: Decimal;
+    in?: Array<Decimal>;
+  };
+
+  surfaceType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  drainageType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  accessibilityCompliant?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  requiresSpecialAccess?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  inspectionFrequency?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  description?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  externalAreaId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  externalArea?: FmmaFacilitiesExternalAreaFilterInput;
+
+  externalAssets?: FmmaFacilitiesExternalAssetFilterInput;
+
+};
+export type FmmaFacilitiesExternalAssetFilterInput = {
+  and?: Array<FmmaFacilitiesExternalAssetFilterInput>;
+  or?: Array<FmmaFacilitiesExternalAssetFilterInput>;
+  not?: Array<FmmaFacilitiesExternalAssetFilterInput>;
+
+  id?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+  name?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  code?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  assetType?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  assetCategory?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  brand?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  model?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  serialNumber?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  installationDate?: {
+    eq?: AshDate;
+    notEq?: AshDate;
+    greaterThan?: AshDate;
+    greaterThanOrEqual?: AshDate;
+    lessThan?: AshDate;
+    lessThanOrEqual?: AshDate;
+    in?: Array<AshDate>;
+  };
+
+  warrantyExpiryDate?: {
+    eq?: AshDate;
+    notEq?: AshDate;
+    greaterThan?: AshDate;
+    greaterThanOrEqual?: AshDate;
+    lessThan?: AshDate;
+    lessThanOrEqual?: AshDate;
+    in?: Array<AshDate>;
+  };
+
+  conditionStatus?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  maintenanceSchedule?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  weatherProtectionRating?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  securityLevel?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  isSafetyCritical?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  isMonitored?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
+  inspectionNotes?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  externalSectionId?: {
+    eq?: UUID;
+    notEq?: UUID;
+    in?: Array<UUID>;
+  };
+
+
+  externalSection?: FmmaFacilitiesExternalSectionFilterInput;
+
+};
 export type FmmaAccountsUserFilterInput = {
   and?: Array<FmmaAccountsUserFilterInput>;
   or?: Array<FmmaAccountsUserFilterInput>;
@@ -1120,13 +2145,7 @@ export type FmmaAccountsUserFilterInput = {
     in?: Array<string>;
   };
 
-  firstName?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  lastName?: {
+  name?: {
     eq?: string;
     notEq?: string;
     in?: Array<string>;
@@ -1393,12 +2412,6 @@ export type FmmaInspectionsTaskAssignmentFilterInput = {
     lessThan?: number;
     lessThanOrEqual?: number;
     in?: Array<number>;
-  };
-
-  assignedByUserId?: {
-    eq?: UUID;
-    notEq?: UUID;
-    in?: Array<UUID>;
   };
 
   notes?: {
@@ -2098,226 +3111,6 @@ export type FmmaInspectionsInspectionPhotoFilterInput = {
   takenBy?: FmmaAccountsUserFilterInput;
 
 };
-export type FmmaInspectionsInspectionFilterInput = {
-  and?: Array<FmmaInspectionsInspectionFilterInput>;
-  or?: Array<FmmaInspectionsInspectionFilterInput>;
-  not?: Array<FmmaInspectionsInspectionFilterInput>;
-
-  id?: {
-    eq?: UUID;
-    notEq?: UUID;
-    in?: Array<UUID>;
-  };
-
-  qrCodeScanned?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  checkInLatitude?: {
-    eq?: Decimal;
-    notEq?: Decimal;
-    greaterThan?: Decimal;
-    greaterThanOrEqual?: Decimal;
-    lessThan?: Decimal;
-    lessThanOrEqual?: Decimal;
-    in?: Array<Decimal>;
-  };
-
-  checkInLongitude?: {
-    eq?: Decimal;
-    notEq?: Decimal;
-    greaterThan?: Decimal;
-    greaterThanOrEqual?: Decimal;
-    lessThan?: Decimal;
-    lessThanOrEqual?: Decimal;
-    in?: Array<Decimal>;
-  };
-
-  gpsAccuracyMeters?: {
-    eq?: Decimal;
-    notEq?: Decimal;
-    greaterThan?: Decimal;
-    greaterThanOrEqual?: Decimal;
-    lessThan?: Decimal;
-    lessThanOrEqual?: Decimal;
-    in?: Array<Decimal>;
-  };
-
-  checkInTimestamp?: {
-    eq?: UtcDateTime;
-    notEq?: UtcDateTime;
-    greaterThan?: UtcDateTime;
-    greaterThanOrEqual?: UtcDateTime;
-    lessThan?: UtcDateTime;
-    lessThanOrEqual?: UtcDateTime;
-    in?: Array<UtcDateTime>;
-  };
-
-  status?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  inspectionType?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  startedAt?: {
-    eq?: UtcDateTime;
-    notEq?: UtcDateTime;
-    greaterThan?: UtcDateTime;
-    greaterThanOrEqual?: UtcDateTime;
-    lessThan?: UtcDateTime;
-    lessThanOrEqual?: UtcDateTime;
-    in?: Array<UtcDateTime>;
-  };
-
-  completedAt?: {
-    eq?: UtcDateTime;
-    notEq?: UtcDateTime;
-    greaterThan?: UtcDateTime;
-    greaterThanOrEqual?: UtcDateTime;
-    lessThan?: UtcDateTime;
-    lessThanOrEqual?: UtcDateTime;
-    in?: Array<UtcDateTime>;
-  };
-
-  submittedAt?: {
-    eq?: UtcDateTime;
-    notEq?: UtcDateTime;
-    greaterThan?: UtcDateTime;
-    greaterThanOrEqual?: UtcDateTime;
-    lessThan?: UtcDateTime;
-    lessThanOrEqual?: UtcDateTime;
-    in?: Array<UtcDateTime>;
-  };
-
-  totalRoomsToInspect?: {
-    eq?: number;
-    notEq?: number;
-    greaterThan?: number;
-    greaterThanOrEqual?: number;
-    lessThan?: number;
-    lessThanOrEqual?: number;
-    in?: Array<number>;
-  };
-
-  roomsInspected?: {
-    eq?: number;
-    notEq?: number;
-    greaterThan?: number;
-    greaterThanOrEqual?: number;
-    lessThan?: number;
-    lessThanOrEqual?: number;
-    in?: Array<number>;
-  };
-
-  totalAssetsToInspect?: {
-    eq?: number;
-    notEq?: number;
-    greaterThan?: number;
-    greaterThanOrEqual?: number;
-    lessThan?: number;
-    lessThanOrEqual?: number;
-    in?: Array<number>;
-  };
-
-  assetsInspected?: {
-    eq?: number;
-    notEq?: number;
-    greaterThan?: number;
-    greaterThanOrEqual?: number;
-    lessThan?: number;
-    lessThanOrEqual?: number;
-    in?: Array<number>;
-  };
-
-  defectsFound?: {
-    eq?: number;
-    notEq?: number;
-    greaterThan?: number;
-    greaterThanOrEqual?: number;
-    lessThan?: number;
-    lessThanOrEqual?: number;
-    in?: Array<number>;
-  };
-
-  inspectorNotes?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  weatherConditions?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  schoolContactPerson?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  accessIssuesEncountered?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  inspectorDigitalSignature?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  schoolAdminSignature?: {
-    eq?: string;
-    notEq?: string;
-    in?: Array<string>;
-  };
-
-  submissionComplete?: {
-    eq?: boolean;
-    notEq?: boolean;
-  };
-
-  taskAssignmentId?: {
-    eq?: UUID;
-    notEq?: UUID;
-    in?: Array<UUID>;
-  };
-
-  inspectorId?: {
-    eq?: UUID;
-    notEq?: UUID;
-    in?: Array<UUID>;
-  };
-
-  schoolId?: {
-    eq?: UUID;
-    notEq?: UUID;
-    in?: Array<UUID>;
-  };
-
-
-  taskAssignment?: FmmaInspectionsTaskAssignmentFilterInput;
-
-  inspector?: FmmaAccountsUserFilterInput;
-
-  school?: FmmaFacilitiesSchoolFilterInput;
-
-  defectReports?: FmmaInspectionsDefectReportFilterInput;
-
-  photos?: FmmaInspectionsInspectionPhotoFilterInput;
-
-};
 export type FmmaAuthenticationInviteCodeFilterInput = {
   and?: Array<FmmaAuthenticationInviteCodeFilterInput>;
   or?: Array<FmmaAuthenticationInviteCodeFilterInput>;
@@ -2458,13 +3251,43 @@ export type FmmaAuthenticationDeviceRegistrationFilterInput = {
     in?: Array<UUID>;
   };
 
-  registrationCode?: {
+  status?: {
     eq?: string;
     notEq?: string;
     in?: Array<string>;
   };
 
-  status?: {
+  approvalNotes?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  agentName?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  agentPhone?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  agentEmail?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  employeeId?: {
+    eq?: string;
+    notEq?: string;
+    in?: Array<string>;
+  };
+
+  department?: {
     eq?: string;
     notEq?: string;
     in?: Array<string>;
@@ -2550,7 +3373,27 @@ export type FmmaAuthenticationDeviceRegistrationFilterInput = {
     in?: Array<UtcDateTime>;
   };
 
-  expiresAt?: {
+  requestedAt?: {
+    eq?: UtcDateTime;
+    notEq?: UtcDateTime;
+    greaterThan?: UtcDateTime;
+    greaterThanOrEqual?: UtcDateTime;
+    lessThan?: UtcDateTime;
+    lessThanOrEqual?: UtcDateTime;
+    in?: Array<UtcDateTime>;
+  };
+
+  approvedAt?: {
+    eq?: UtcDateTime;
+    notEq?: UtcDateTime;
+    greaterThan?: UtcDateTime;
+    greaterThanOrEqual?: UtcDateTime;
+    lessThan?: UtcDateTime;
+    lessThanOrEqual?: UtcDateTime;
+    in?: Array<UtcDateTime>;
+  };
+
+  rejectedAt?: {
     eq?: UtcDateTime;
     notEq?: UtcDateTime;
     greaterThan?: UtcDateTime;
@@ -2581,13 +3424,38 @@ export type FmmaAuthenticationDeviceRegistrationFilterInput = {
     in?: Array<UtcDateTime>;
   };
 
+  deviceLastSeen?: {
+    eq?: UtcDateTime;
+    notEq?: UtcDateTime;
+    greaterThan?: UtcDateTime;
+    greaterThanOrEqual?: UtcDateTime;
+    lessThan?: UtcDateTime;
+    lessThanOrEqual?: UtcDateTime;
+    in?: Array<UtcDateTime>;
+  };
+
+  autoExpireDays?: {
+    eq?: number;
+    notEq?: number;
+    greaterThan?: number;
+    greaterThanOrEqual?: number;
+    lessThan?: number;
+    lessThanOrEqual?: number;
+    in?: Array<number>;
+  };
+
+  requiresLocationValidation?: {
+    eq?: boolean;
+    notEq?: boolean;
+  };
+
   agentId?: {
     eq?: UUID;
     notEq?: UUID;
     in?: Array<UUID>;
   };
 
-  createdById?: {
+  approvedById?: {
     eq?: UUID;
     notEq?: UUID;
     in?: Array<UUID>;
@@ -2596,7 +3464,7 @@ export type FmmaAuthenticationDeviceRegistrationFilterInput = {
 
   agent?: FmmaAccountsUserFilterInput;
 
-  createdBy?: FmmaAccountsUserFilterInput;
+  approvedBy?: FmmaAccountsUserFilterInput;
 
 };
 export type FmmaAuthenticationBiometricTemplateFilterInput = {
@@ -2846,10 +3714,10 @@ export function buildCSRFHeaders(headers: Record<string, string> = {}): Record<s
 
 // FmmaFacilitiesSchool Typed Queries
 // Type for school_for_inspection
-export type  = Array<InferResult<FmmaFacilitiesSchoolResourceSchema, ["id", "name", "qrCode", "schoolType", "latitude", "longitude", { group: ["id", "name", "code", { cluster: ["id", "name", "code", { province: ["id", "name", "code"] }] }], buildings: ["id", "name", "buildingType", "floorCount", { zones: ["id", "name", "zoneType", "floorNumber", { rooms: ["id", "name", "roomType", "capacityPersons", { assets: ["id", "name", "assetType", "assetCategory", "conditionStatus", "isCritical"] }] }] }] }]>>;
+export type SchoolForInspectionResult = Array<InferResult<FmmaFacilitiesSchoolResourceSchema, ["id", "name", "qrCode", "schoolType", "latitude", "longitude", { group: ["id", "name", "code", { cluster: ["id", "name", "code", { province: ["id", "name", "code"] }] }], buildings: ["id", "name", "buildingType", "floorCount", { zones: ["id", "name", "zoneType", "floorNumber", { rooms: ["id", "name", "roomType", "capacityPersons", { assets: ["id", "name", "assetType", "assetCategory", "conditionStatus", "isCritical"] }] }] }] }]>>;
 
 // Field selection for school_for_inspection - use with RPC actions for refetching
-export const  = ["id" as const, "name" as const, "qrCode" as const, "schoolType" as const, "latitude" as const, "longitude" as const, { group: ["id", "name", "code", { cluster: ["id", "name", "code", { province: ["id", "name", "code"] }] }], buildings: ["id", "name", "buildingType", "floorCount", { zones: ["id", "name", "zoneType", "floorNumber", { rooms: ["id", "name", "roomType", "capacityPersons", { assets: ["id", "name", "assetType", "assetCategory", "conditionStatus", "isCritical"] }] }] }] } as const];
+export const schoolForInspectionFields = ["id" as const, "name" as const, "qrCode" as const, "schoolType" as const, "latitude" as const, "longitude" as const, { group: ["id", "name", "code", { cluster: ["id", "name", "code", { province: ["id", "name", "code"] }] }], buildings: ["id", "name", "buildingType", "floorCount", { zones: ["id", "name", "zoneType", "floorNumber", { rooms: ["id", "name", "roomType", "capacityPersons", { assets: ["id", "name", "assetType", "assetCategory", "conditionStatus", "isCritical"] }] }] }] } as const];
 
 
 
@@ -2906,11 +3774,16 @@ export async function listProvinces<Fields extends ListProvincesFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListProvincesResult<Fields>> {
   const payload = {
     action: "list_provinces",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -2918,11 +3791,15 @@ export async function listProvinces<Fields extends ListProvincesFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -2953,11 +3830,12 @@ export type ValidateListProvincesResult =
 export async function validateListProvinces(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListProvincesResult> {
   const payload = {
-    action: "list_provinces",
-    ...config
+    action: "list_provinces"
   };
 
   const headers: Record<string, string> = {
@@ -2965,11 +3843,15 @@ export async function validateListProvinces(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3018,11 +3900,14 @@ export async function createProvince<Fields extends CreateProvinceFields>(
   input: CreateProvinceInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateProvinceResult<Fields>> {
   const payload = {
     action: "create_province",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -3030,11 +3915,15 @@ export async function createProvince<Fields extends CreateProvinceFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3066,11 +3955,13 @@ export async function validateCreateProvince(
   config: {
   input: CreateProvinceInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateProvinceResult> {
   const payload = {
     action: "create_province",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -3078,11 +3969,15 @@ export async function validateCreateProvince(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3148,11 +4043,16 @@ export async function listClusters<Fields extends ListClustersFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListClustersResult<Fields>> {
   const payload = {
     action: "list_clusters",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -3160,11 +4060,15 @@ export async function listClusters<Fields extends ListClustersFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3195,11 +4099,12 @@ export type ValidateListClustersResult =
 export async function validateListClusters(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListClustersResult> {
   const payload = {
-    action: "list_clusters",
-    ...config
+    action: "list_clusters"
   };
 
   const headers: Record<string, string> = {
@@ -3207,11 +4112,15 @@ export async function validateListClusters(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3262,11 +4171,14 @@ export async function createCluster<Fields extends CreateClusterFields>(
   input: CreateClusterInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateClusterResult<Fields>> {
   const payload = {
     action: "create_cluster",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -3274,11 +4186,15 @@ export async function createCluster<Fields extends CreateClusterFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3310,11 +4226,13 @@ export async function validateCreateCluster(
   config: {
   input: CreateClusterInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateClusterResult> {
   const payload = {
     action: "create_cluster",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -3322,11 +4240,15 @@ export async function validateCreateCluster(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3373,11 +4295,16 @@ export async function getClustersByProvince<Fields extends GetClustersByProvince
   filter?: FmmaFacilitiesClusterFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetClustersByProvinceResult<Fields>> {
   const payload = {
     action: "get_clusters_by_province",
-    ...config
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -3385,11 +4312,15 @@ export async function getClustersByProvince<Fields extends GetClustersByProvince
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3421,11 +4352,13 @@ export async function validateGetClustersByProvince(
   config: {
   input: GetClustersByProvinceInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetClustersByProvinceResult> {
   const payload = {
     action: "get_clusters_by_province",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -3433,11 +4366,15 @@ export async function validateGetClustersByProvince(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3503,11 +4440,16 @@ export async function listGroups<Fields extends ListGroupsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListGroupsResult<Fields>> {
   const payload = {
     action: "list_groups",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -3515,11 +4457,15 @@ export async function listGroups<Fields extends ListGroupsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3550,11 +4496,12 @@ export type ValidateListGroupsResult =
 export async function validateListGroups(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListGroupsResult> {
   const payload = {
-    action: "list_groups",
-    ...config
+    action: "list_groups"
   };
 
   const headers: Record<string, string> = {
@@ -3562,11 +4509,15 @@ export async function validateListGroups(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3617,11 +4568,14 @@ export async function createGroup<Fields extends CreateGroupFields>(
   input: CreateGroupInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateGroupResult<Fields>> {
   const payload = {
     action: "create_group",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -3629,11 +4583,15 @@ export async function createGroup<Fields extends CreateGroupFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3665,11 +4623,13 @@ export async function validateCreateGroup(
   config: {
   input: CreateGroupInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateGroupResult> {
   const payload = {
     action: "create_group",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -3677,11 +4637,15 @@ export async function validateCreateGroup(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3728,11 +4692,16 @@ export async function getGroupsByCluster<Fields extends GetGroupsByClusterFields
   filter?: FmmaFacilitiesGroupFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetGroupsByClusterResult<Fields>> {
   const payload = {
     action: "get_groups_by_cluster",
-    ...config
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -3740,11 +4709,15 @@ export async function getGroupsByCluster<Fields extends GetGroupsByClusterFields
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3776,11 +4749,13 @@ export async function validateGetGroupsByCluster(
   config: {
   input: GetGroupsByClusterInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetGroupsByClusterResult> {
   const payload = {
     action: "get_groups_by_cluster",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -3788,11 +4763,15 @@ export async function validateGetGroupsByCluster(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3803,6 +4782,409 @@ export async function validateGetGroupsByCluster(
 
   const result = await response.json();
   return result as ValidateGetGroupsByClusterResult;
+}
+
+
+export type ListLayoutTemplatesFields = UnifiedFieldSelection<FmmaFacilitiesLayoutTemplateResourceSchema>[];
+
+type InferListLayoutTemplatesResult<
+  Fields extends ListLayoutTemplatesFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesLayoutTemplateResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesLayoutTemplateResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListLayoutTemplatesResult<Fields extends ListLayoutTemplatesFields> = | { success: true; data: InferListLayoutTemplatesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listLayoutTemplates<Fields extends ListLayoutTemplatesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesLayoutTemplateFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListLayoutTemplatesResult<Fields>> {
+  const payload = {
+    action: "list_layout_templates",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListLayoutTemplatesResult<Fields>;
+}
+
+
+export type ValidateListLayoutTemplatesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListLayoutTemplates(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListLayoutTemplatesResult> {
+  const payload = {
+    action: "list_layout_templates"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListLayoutTemplatesResult;
+}
+
+
+export type CreateLayoutTemplateInput = {
+  name: string;
+  code: string;
+  description?: string | null;
+  schoolType: string;
+  capacityStudents?: number | null;
+  totalAreaSqm?: Decimal | null;
+  blueprintUrl?: string | null;
+};
+
+export type CreateLayoutTemplateValidationErrors = {
+  name?: string[];
+  code?: string[];
+  description?: string[];
+  schoolType?: string[];
+  capacityStudents?: string[];
+  totalAreaSqm?: string[];
+  blueprintUrl?: string[];
+};
+
+export type CreateLayoutTemplateFields = UnifiedFieldSelection<FmmaFacilitiesLayoutTemplateResourceSchema>[];
+
+type InferCreateLayoutTemplateResult<
+  Fields extends CreateLayoutTemplateFields,
+> = InferResult<FmmaFacilitiesLayoutTemplateResourceSchema, Fields>;
+
+export type CreateLayoutTemplateResult<Fields extends CreateLayoutTemplateFields> = | { success: true; data: InferCreateLayoutTemplateResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createLayoutTemplate<Fields extends CreateLayoutTemplateFields>(
+  config: {
+  input: CreateLayoutTemplateInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateLayoutTemplateResult<Fields>> {
+  const payload = {
+    action: "create_layout_template",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateLayoutTemplateResult<Fields>;
+}
+
+
+export type ValidateCreateLayoutTemplateResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateLayoutTemplate(
+  config: {
+  input: CreateLayoutTemplateInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateLayoutTemplateResult> {
+  const payload = {
+    action: "create_layout_template",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateLayoutTemplateResult;
+}
+
+
+export type GetLayoutTemplatesByTypeInput = {
+  schoolType: string;
+};
+
+export type GetLayoutTemplatesByTypeValidationErrors = {
+  schoolType?: string[];
+};
+
+export type GetLayoutTemplatesByTypeFields = UnifiedFieldSelection<FmmaFacilitiesLayoutTemplateResourceSchema>[];
+
+type InferGetLayoutTemplatesByTypeResult<
+  Fields extends GetLayoutTemplatesByTypeFields,
+> = Array<InferResult<FmmaFacilitiesLayoutTemplateResourceSchema, Fields>>;
+
+export type GetLayoutTemplatesByTypeResult<Fields extends GetLayoutTemplatesByTypeFields> = | { success: true; data: InferGetLayoutTemplatesByTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getLayoutTemplatesByType<Fields extends GetLayoutTemplatesByTypeFields>(
+  config: {
+  input: GetLayoutTemplatesByTypeInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesLayoutTemplateFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetLayoutTemplatesByTypeResult<Fields>> {
+  const payload = {
+    action: "get_layout_templates_by_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetLayoutTemplatesByTypeResult<Fields>;
+}
+
+
+export type ValidateGetLayoutTemplatesByTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetLayoutTemplatesByType(
+  config: {
+  input: GetLayoutTemplatesByTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetLayoutTemplatesByTypeResult> {
+  const payload = {
+    action: "get_layout_templates_by_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetLayoutTemplatesByTypeResult;
 }
 
 
@@ -3858,11 +5240,16 @@ export async function listSchools<Fields extends ListSchoolsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListSchoolsResult<Fields>> {
   const payload = {
     action: "list_schools",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -3870,11 +5257,15 @@ export async function listSchools<Fields extends ListSchoolsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3905,11 +5296,12 @@ export type ValidateListSchoolsResult =
 export async function validateListSchools(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListSchoolsResult> {
   const payload = {
-    action: "list_schools",
-    ...config
+    action: "list_schools"
   };
 
   const headers: Record<string, string> = {
@@ -3917,11 +5309,15 @@ export async function validateListSchools(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -3987,11 +5383,16 @@ export async function getSchool<Fields extends GetSchoolFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetSchoolResult<Fields>> {
   const payload = {
     action: "get_school",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -3999,11 +5400,15 @@ export async function getSchool<Fields extends GetSchoolFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4034,11 +5439,12 @@ export type ValidateGetSchoolResult =
 export async function validateGetSchool(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetSchoolResult> {
   const payload = {
-    action: "get_school",
-    ...config
+    action: "get_school"
   };
 
   const headers: Record<string, string> = {
@@ -4046,11 +5452,15 @@ export async function validateGetSchool(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4133,11 +5543,14 @@ export async function createSchool<Fields extends CreateSchoolFields>(
   input: CreateSchoolInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateSchoolResult<Fields>> {
   const payload = {
     action: "create_school",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -4145,11 +5558,15 @@ export async function createSchool<Fields extends CreateSchoolFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4181,11 +5598,13 @@ export async function validateCreateSchool(
   config: {
   input: CreateSchoolInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateSchoolResult> {
   const payload = {
     action: "create_school",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -4193,11 +5612,15 @@ export async function validateCreateSchool(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4235,11 +5658,15 @@ export async function getActiveSchools<Fields extends GetActiveSchoolsFields>(
   filter?: FmmaFacilitiesSchoolFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetActiveSchoolsResult<Fields>> {
   const payload = {
     action: "get_active_schools",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -4247,11 +5674,15 @@ export async function getActiveSchools<Fields extends GetActiveSchoolsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4282,11 +5713,12 @@ export type ValidateGetActiveSchoolsResult =
 export async function validateGetActiveSchools(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetActiveSchoolsResult> {
   const payload = {
-    action: "get_active_schools",
-    ...config
+    action: "get_active_schools"
   };
 
   const headers: Record<string, string> = {
@@ -4294,11 +5726,15 @@ export async function validateGetActiveSchools(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4335,11 +5771,14 @@ export async function generateQrCode<Fields extends GenerateQrCodeFields>(
   primaryKey: UUID;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GenerateQrCodeResult<Fields>> {
   const payload = {
     action: "generate_qr_code",
-    ...config
+    primaryKey: config.primaryKey,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -4347,11 +5786,15 @@ export async function generateQrCode<Fields extends GenerateQrCodeFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4383,11 +5826,13 @@ export async function validateGenerateQrCode(
   config: {
   primaryKey: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGenerateQrCodeResult> {
   const payload = {
     action: "generate_qr_code",
-    ...config
+    primaryKey: config.primaryKey
   };
 
   const headers: Record<string, string> = {
@@ -4395,11 +5840,15 @@ export async function validateGenerateQrCode(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4444,11 +5893,14 @@ export async function getSchoolByQr<Fields extends GetSchoolByQrFields>(
   input: GetSchoolByQrInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetSchoolByQrResult<Fields>> {
   const payload = {
     action: "get_school_by_qr",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -4456,11 +5908,15 @@ export async function getSchoolByQr<Fields extends GetSchoolByQrFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4492,11 +5948,13 @@ export async function validateGetSchoolByQr(
   config: {
   input: GetSchoolByQrInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetSchoolByQrResult> {
   const payload = {
     action: "get_school_by_qr",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -4504,11 +5962,15 @@ export async function validateGetSchoolByQr(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4574,11 +6036,16 @@ export async function listBuildings<Fields extends ListBuildingsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListBuildingsResult<Fields>> {
   const payload = {
     action: "list_buildings",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -4586,11 +6053,15 @@ export async function listBuildings<Fields extends ListBuildingsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4621,11 +6092,12 @@ export type ValidateListBuildingsResult =
 export async function validateListBuildings(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListBuildingsResult> {
   const payload = {
-    action: "list_buildings",
-    ...config
+    action: "list_buildings"
   };
 
   const headers: Record<string, string> = {
@@ -4633,11 +6105,15 @@ export async function validateListBuildings(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4702,11 +6178,14 @@ export async function createBuilding<Fields extends CreateBuildingFields>(
   input: CreateBuildingInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateBuildingResult<Fields>> {
   const payload = {
     action: "create_building",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -4714,11 +6193,15 @@ export async function createBuilding<Fields extends CreateBuildingFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4750,11 +6233,13 @@ export async function validateCreateBuilding(
   config: {
   input: CreateBuildingInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateBuildingResult> {
   const payload = {
     action: "create_building",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -4762,11 +6247,15 @@ export async function validateCreateBuilding(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4777,6 +6266,258 @@ export async function validateCreateBuilding(
 
   const result = await response.json();
   return result as ValidateCreateBuildingResult;
+}
+
+
+export type GetBuildingsByTemplateInput = {
+  layoutTemplateId: UUID;
+};
+
+export type GetBuildingsByTemplateValidationErrors = {
+  layoutTemplateId?: string[];
+};
+
+export type GetBuildingsByTemplateFields = UnifiedFieldSelection<FmmaFacilitiesBuildingResourceSchema>[];
+
+type InferGetBuildingsByTemplateResult<
+  Fields extends GetBuildingsByTemplateFields,
+> = Array<InferResult<FmmaFacilitiesBuildingResourceSchema, Fields>>;
+
+export type GetBuildingsByTemplateResult<Fields extends GetBuildingsByTemplateFields> = | { success: true; data: InferGetBuildingsByTemplateResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getBuildingsByTemplate<Fields extends GetBuildingsByTemplateFields>(
+  config: {
+  input: GetBuildingsByTemplateInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesBuildingFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetBuildingsByTemplateResult<Fields>> {
+  const payload = {
+    action: "get_buildings_by_template",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetBuildingsByTemplateResult<Fields>;
+}
+
+
+export type ValidateGetBuildingsByTemplateResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetBuildingsByTemplate(
+  config: {
+  input: GetBuildingsByTemplateInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetBuildingsByTemplateResult> {
+  const payload = {
+    action: "get_buildings_by_template",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetBuildingsByTemplateResult;
+}
+
+
+export type GetBuildingsBySchoolInput = {
+  schoolId: UUID;
+};
+
+export type GetBuildingsBySchoolValidationErrors = {
+  schoolId?: string[];
+};
+
+export type GetBuildingsBySchoolFields = UnifiedFieldSelection<FmmaFacilitiesBuildingResourceSchema>[];
+
+type InferGetBuildingsBySchoolResult<
+  Fields extends GetBuildingsBySchoolFields,
+> = Array<InferResult<FmmaFacilitiesBuildingResourceSchema, Fields>>;
+
+export type GetBuildingsBySchoolResult<Fields extends GetBuildingsBySchoolFields> = | { success: true; data: InferGetBuildingsBySchoolResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getBuildingsBySchool<Fields extends GetBuildingsBySchoolFields>(
+  config: {
+  input: GetBuildingsBySchoolInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesBuildingFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetBuildingsBySchoolResult<Fields>> {
+  const payload = {
+    action: "get_buildings_by_school",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetBuildingsBySchoolResult<Fields>;
+}
+
+
+export type ValidateGetBuildingsBySchoolResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetBuildingsBySchool(
+  config: {
+  input: GetBuildingsBySchoolInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetBuildingsBySchoolResult> {
+  const payload = {
+    action: "get_buildings_by_school",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetBuildingsBySchoolResult;
 }
 
 
@@ -4832,11 +6573,16 @@ export async function listZones<Fields extends ListZonesFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListZonesResult<Fields>> {
   const payload = {
     action: "list_zones",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -4844,11 +6590,15 @@ export async function listZones<Fields extends ListZonesFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4879,11 +6629,12 @@ export type ValidateListZonesResult =
 export async function validateListZones(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListZonesResult> {
   const payload = {
-    action: "list_zones",
-    ...config
+    action: "list_zones"
   };
 
   const headers: Record<string, string> = {
@@ -4891,11 +6642,15 @@ export async function validateListZones(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4950,11 +6705,14 @@ export async function createZone<Fields extends CreateZoneFields>(
   input: CreateZoneInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateZoneResult<Fields>> {
   const payload = {
     action: "create_zone",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -4962,11 +6720,15 @@ export async function createZone<Fields extends CreateZoneFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -4998,11 +6760,13 @@ export async function validateCreateZone(
   config: {
   input: CreateZoneInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateZoneResult> {
   const payload = {
     action: "create_zone",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -5010,11 +6774,15 @@ export async function validateCreateZone(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5025,6 +6793,260 @@ export async function validateCreateZone(
 
   const result = await response.json();
   return result as ValidateCreateZoneResult;
+}
+
+
+export type GetZonesByBuildingInput = {
+  buildingId: UUID;
+};
+
+export type GetZonesByBuildingValidationErrors = {
+  buildingId?: string[];
+};
+
+export type GetZonesByBuildingFields = UnifiedFieldSelection<FmmaFacilitiesZoneResourceSchema>[];
+
+type InferGetZonesByBuildingResult<
+  Fields extends GetZonesByBuildingFields,
+> = Array<InferResult<FmmaFacilitiesZoneResourceSchema, Fields>>;
+
+export type GetZonesByBuildingResult<Fields extends GetZonesByBuildingFields> = | { success: true; data: InferGetZonesByBuildingResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getZonesByBuilding<Fields extends GetZonesByBuildingFields>(
+  config: {
+  input: GetZonesByBuildingInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesZoneFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetZonesByBuildingResult<Fields>> {
+  const payload = {
+    action: "get_zones_by_building",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetZonesByBuildingResult<Fields>;
+}
+
+
+export type ValidateGetZonesByBuildingResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetZonesByBuilding(
+  config: {
+  input: GetZonesByBuildingInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetZonesByBuildingResult> {
+  const payload = {
+    action: "get_zones_by_building",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetZonesByBuildingResult;
+}
+
+
+export type GetZonesByFloorInput = {
+  buildingId: UUID;
+  floorNumber: number;
+};
+
+export type GetZonesByFloorValidationErrors = {
+  buildingId?: string[];
+  floorNumber?: string[];
+};
+
+export type GetZonesByFloorFields = UnifiedFieldSelection<FmmaFacilitiesZoneResourceSchema>[];
+
+type InferGetZonesByFloorResult<
+  Fields extends GetZonesByFloorFields,
+> = Array<InferResult<FmmaFacilitiesZoneResourceSchema, Fields>>;
+
+export type GetZonesByFloorResult<Fields extends GetZonesByFloorFields> = | { success: true; data: InferGetZonesByFloorResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getZonesByFloor<Fields extends GetZonesByFloorFields>(
+  config: {
+  input: GetZonesByFloorInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesZoneFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetZonesByFloorResult<Fields>> {
+  const payload = {
+    action: "get_zones_by_floor",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetZonesByFloorResult<Fields>;
+}
+
+
+export type ValidateGetZonesByFloorResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetZonesByFloor(
+  config: {
+  input: GetZonesByFloorInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetZonesByFloorResult> {
+  const payload = {
+    action: "get_zones_by_floor",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetZonesByFloorResult;
 }
 
 
@@ -5080,11 +7102,16 @@ export async function listRooms<Fields extends ListRoomsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListRoomsResult<Fields>> {
   const payload = {
     action: "list_rooms",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -5092,11 +7119,15 @@ export async function listRooms<Fields extends ListRoomsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5127,11 +7158,12 @@ export type ValidateListRoomsResult =
 export async function validateListRooms(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListRoomsResult> {
   const payload = {
-    action: "list_rooms",
-    ...config
+    action: "list_rooms"
   };
 
   const headers: Record<string, string> = {
@@ -5139,11 +7171,15 @@ export async function validateListRooms(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5204,11 +7240,14 @@ export async function createRoom<Fields extends CreateRoomFields>(
   input: CreateRoomInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateRoomResult<Fields>> {
   const payload = {
     action: "create_room",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -5216,11 +7255,15 @@ export async function createRoom<Fields extends CreateRoomFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5252,11 +7295,13 @@ export async function validateCreateRoom(
   config: {
   input: CreateRoomInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateRoomResult> {
   const payload = {
     action: "create_room",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -5264,11 +7309,15 @@ export async function validateCreateRoom(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5279,6 +7328,386 @@ export async function validateCreateRoom(
 
   const result = await response.json();
   return result as ValidateCreateRoomResult;
+}
+
+
+export type GetRoomsByZoneInput = {
+  zoneId: UUID;
+};
+
+export type GetRoomsByZoneValidationErrors = {
+  zoneId?: string[];
+};
+
+export type GetRoomsByZoneFields = UnifiedFieldSelection<FmmaFacilitiesRoomResourceSchema>[];
+
+type InferGetRoomsByZoneResult<
+  Fields extends GetRoomsByZoneFields,
+> = Array<InferResult<FmmaFacilitiesRoomResourceSchema, Fields>>;
+
+export type GetRoomsByZoneResult<Fields extends GetRoomsByZoneFields> = | { success: true; data: InferGetRoomsByZoneResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getRoomsByZone<Fields extends GetRoomsByZoneFields>(
+  config: {
+  input: GetRoomsByZoneInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesRoomFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetRoomsByZoneResult<Fields>> {
+  const payload = {
+    action: "get_rooms_by_zone",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetRoomsByZoneResult<Fields>;
+}
+
+
+export type ValidateGetRoomsByZoneResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetRoomsByZone(
+  config: {
+  input: GetRoomsByZoneInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetRoomsByZoneResult> {
+  const payload = {
+    action: "get_rooms_by_zone",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetRoomsByZoneResult;
+}
+
+
+export type GetRoomsByBuildingInput = {
+  buildingId: UUID;
+};
+
+export type GetRoomsByBuildingValidationErrors = {
+  buildingId?: string[];
+};
+
+export type GetRoomsByBuildingFields = UnifiedFieldSelection<FmmaFacilitiesRoomResourceSchema>[];
+
+type InferGetRoomsByBuildingResult<
+  Fields extends GetRoomsByBuildingFields,
+> = Array<InferResult<FmmaFacilitiesRoomResourceSchema, Fields>>;
+
+export type GetRoomsByBuildingResult<Fields extends GetRoomsByBuildingFields> = | { success: true; data: InferGetRoomsByBuildingResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getRoomsByBuilding<Fields extends GetRoomsByBuildingFields>(
+  config: {
+  input: GetRoomsByBuildingInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesRoomFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetRoomsByBuildingResult<Fields>> {
+  const payload = {
+    action: "get_rooms_by_building",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetRoomsByBuildingResult<Fields>;
+}
+
+
+export type ValidateGetRoomsByBuildingResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetRoomsByBuilding(
+  config: {
+  input: GetRoomsByBuildingInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetRoomsByBuildingResult> {
+  const payload = {
+    action: "get_rooms_by_building",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetRoomsByBuildingResult;
+}
+
+
+export type GetRoomsByFloorInput = {
+  buildingId: UUID;
+  floorNumber: number;
+};
+
+export type GetRoomsByFloorValidationErrors = {
+  buildingId?: string[];
+  floorNumber?: string[];
+};
+
+export type GetRoomsByFloorFields = UnifiedFieldSelection<FmmaFacilitiesRoomResourceSchema>[];
+
+type InferGetRoomsByFloorResult<
+  Fields extends GetRoomsByFloorFields,
+> = Array<InferResult<FmmaFacilitiesRoomResourceSchema, Fields>>;
+
+export type GetRoomsByFloorResult<Fields extends GetRoomsByFloorFields> = | { success: true; data: InferGetRoomsByFloorResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getRoomsByFloor<Fields extends GetRoomsByFloorFields>(
+  config: {
+  input: GetRoomsByFloorInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesRoomFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetRoomsByFloorResult<Fields>> {
+  const payload = {
+    action: "get_rooms_by_floor",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetRoomsByFloorResult<Fields>;
+}
+
+
+export type ValidateGetRoomsByFloorResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetRoomsByFloor(
+  config: {
+  input: GetRoomsByFloorInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetRoomsByFloorResult> {
+  const payload = {
+    action: "get_rooms_by_floor",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetRoomsByFloorResult;
 }
 
 
@@ -5334,11 +7763,16 @@ export async function listAssets<Fields extends ListAssetsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListAssetsResult<Fields>> {
   const payload = {
     action: "list_assets",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -5346,11 +7780,15 @@ export async function listAssets<Fields extends ListAssetsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5381,11 +7819,12 @@ export type ValidateListAssetsResult =
 export async function validateListAssets(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListAssetsResult> {
   const payload = {
-    action: "list_assets",
-    ...config
+    action: "list_assets"
   };
 
   const headers: Record<string, string> = {
@@ -5393,11 +7832,15 @@ export async function validateListAssets(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5468,11 +7911,14 @@ export async function createAsset<Fields extends CreateAssetFields>(
   input: CreateAssetInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateAssetResult<Fields>> {
   const payload = {
     action: "create_asset",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -5480,11 +7926,15 @@ export async function createAsset<Fields extends CreateAssetFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5516,11 +7966,13 @@ export async function validateCreateAsset(
   config: {
   input: CreateAssetInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateAssetResult> {
   const payload = {
     action: "create_asset",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -5528,11 +7980,15 @@ export async function validateCreateAsset(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5570,11 +8026,15 @@ export async function getCriticalAssets<Fields extends GetCriticalAssetsFields>(
   filter?: FmmaFacilitiesAssetFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetCriticalAssetsResult<Fields>> {
   const payload = {
     action: "get_critical_assets",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -5582,11 +8042,15 @@ export async function getCriticalAssets<Fields extends GetCriticalAssetsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5617,11 +8081,12 @@ export type ValidateGetCriticalAssetsResult =
 export async function validateGetCriticalAssets(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetCriticalAssetsResult> {
   const payload = {
-    action: "get_critical_assets",
-    ...config
+    action: "get_critical_assets"
   };
 
   const headers: Record<string, string> = {
@@ -5629,11 +8094,15 @@ export async function validateGetCriticalAssets(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5644,6 +8113,3642 @@ export async function validateGetCriticalAssets(
 
   const result = await response.json();
   return result as ValidateGetCriticalAssetsResult;
+}
+
+
+export type GetAssetsByRoomInput = {
+  roomId: UUID;
+};
+
+export type GetAssetsByRoomValidationErrors = {
+  roomId?: string[];
+};
+
+export type GetAssetsByRoomFields = UnifiedFieldSelection<FmmaFacilitiesAssetResourceSchema>[];
+
+type InferGetAssetsByRoomResult<
+  Fields extends GetAssetsByRoomFields,
+> = Array<InferResult<FmmaFacilitiesAssetResourceSchema, Fields>>;
+
+export type GetAssetsByRoomResult<Fields extends GetAssetsByRoomFields> = | { success: true; data: InferGetAssetsByRoomResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getAssetsByRoom<Fields extends GetAssetsByRoomFields>(
+  config: {
+  input: GetAssetsByRoomInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetAssetsByRoomResult<Fields>> {
+  const payload = {
+    action: "get_assets_by_room",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetAssetsByRoomResult<Fields>;
+}
+
+
+export type ValidateGetAssetsByRoomResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetAssetsByRoom(
+  config: {
+  input: GetAssetsByRoomInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetAssetsByRoomResult> {
+  const payload = {
+    action: "get_assets_by_room",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetAssetsByRoomResult;
+}
+
+
+export type GetAssetsByTypeInput = {
+  assetType: string;
+};
+
+export type GetAssetsByTypeValidationErrors = {
+  assetType?: string[];
+};
+
+export type GetAssetsByTypeFields = UnifiedFieldSelection<FmmaFacilitiesAssetResourceSchema>[];
+
+type InferGetAssetsByTypeResult<
+  Fields extends GetAssetsByTypeFields,
+> = Array<InferResult<FmmaFacilitiesAssetResourceSchema, Fields>>;
+
+export type GetAssetsByTypeResult<Fields extends GetAssetsByTypeFields> = | { success: true; data: InferGetAssetsByTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getAssetsByType<Fields extends GetAssetsByTypeFields>(
+  config: {
+  input: GetAssetsByTypeInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetAssetsByTypeResult<Fields>> {
+  const payload = {
+    action: "get_assets_by_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetAssetsByTypeResult<Fields>;
+}
+
+
+export type ValidateGetAssetsByTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetAssetsByType(
+  config: {
+  input: GetAssetsByTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetAssetsByTypeResult> {
+  const payload = {
+    action: "get_assets_by_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetAssetsByTypeResult;
+}
+
+
+export type GetAssetsByCategoryInput = {
+  assetCategory: string;
+};
+
+export type GetAssetsByCategoryValidationErrors = {
+  assetCategory?: string[];
+};
+
+export type GetAssetsByCategoryFields = UnifiedFieldSelection<FmmaFacilitiesAssetResourceSchema>[];
+
+type InferGetAssetsByCategoryResult<
+  Fields extends GetAssetsByCategoryFields,
+> = Array<InferResult<FmmaFacilitiesAssetResourceSchema, Fields>>;
+
+export type GetAssetsByCategoryResult<Fields extends GetAssetsByCategoryFields> = | { success: true; data: InferGetAssetsByCategoryResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getAssetsByCategory<Fields extends GetAssetsByCategoryFields>(
+  config: {
+  input: GetAssetsByCategoryInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetAssetsByCategoryResult<Fields>> {
+  const payload = {
+    action: "get_assets_by_category",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetAssetsByCategoryResult<Fields>;
+}
+
+
+export type ValidateGetAssetsByCategoryResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetAssetsByCategory(
+  config: {
+  input: GetAssetsByCategoryInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetAssetsByCategoryResult> {
+  const payload = {
+    action: "get_assets_by_category",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetAssetsByCategoryResult;
+}
+
+
+export type GetAssetsByConditionInput = {
+  conditionStatus: string;
+};
+
+export type GetAssetsByConditionValidationErrors = {
+  conditionStatus?: string[];
+};
+
+export type GetAssetsByConditionFields = UnifiedFieldSelection<FmmaFacilitiesAssetResourceSchema>[];
+
+type InferGetAssetsByConditionResult<
+  Fields extends GetAssetsByConditionFields,
+> = Array<InferResult<FmmaFacilitiesAssetResourceSchema, Fields>>;
+
+export type GetAssetsByConditionResult<Fields extends GetAssetsByConditionFields> = | { success: true; data: InferGetAssetsByConditionResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getAssetsByCondition<Fields extends GetAssetsByConditionFields>(
+  config: {
+  input: GetAssetsByConditionInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetAssetsByConditionResult<Fields>> {
+  const payload = {
+    action: "get_assets_by_condition",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetAssetsByConditionResult<Fields>;
+}
+
+
+export type ValidateGetAssetsByConditionResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetAssetsByCondition(
+  config: {
+  input: GetAssetsByConditionInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetAssetsByConditionResult> {
+  const payload = {
+    action: "get_assets_by_condition",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetAssetsByConditionResult;
+}
+
+
+export type ListRoutesFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteResourceSchema>[];
+
+type InferListRoutesResult<
+  Fields extends ListRoutesFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesInspectionRouteResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesInspectionRouteResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListRoutesResult<Fields extends ListRoutesFields> = | { success: true; data: InferListRoutesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listRoutes<Fields extends ListRoutesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesInspectionRouteFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListRoutesResult<Fields>> {
+  const payload = {
+    action: "list_routes",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListRoutesResult<Fields>;
+}
+
+
+export type ValidateListRoutesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListRoutes(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListRoutesResult> {
+  const payload = {
+    action: "list_routes"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListRoutesResult;
+}
+
+
+export type CreateRouteInput = {
+  name: string;
+  code: string;
+  version?: string | null;
+  description?: string | null;
+  totalEstimatedMinutes: number;
+  totalCheckpoints: number;
+  routeDifficulty?: string | null;
+  startLocationType?: string | null;
+  endLocationType?: string | null;
+  optimizationStrategy?: string | null;
+  layoutTemplateId: UUID;
+};
+
+export type CreateRouteValidationErrors = {
+  name?: string[];
+  code?: string[];
+  version?: string[];
+  description?: string[];
+  totalEstimatedMinutes?: string[];
+  totalCheckpoints?: string[];
+  routeDifficulty?: string[];
+  startLocationType?: string[];
+  endLocationType?: string[];
+  optimizationStrategy?: string[];
+  layoutTemplateId?: string[];
+};
+
+export type CreateRouteFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteResourceSchema>[];
+
+type InferCreateRouteResult<
+  Fields extends CreateRouteFields,
+> = InferResult<FmmaFacilitiesInspectionRouteResourceSchema, Fields>;
+
+export type CreateRouteResult<Fields extends CreateRouteFields> = | { success: true; data: InferCreateRouteResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createRoute<Fields extends CreateRouteFields>(
+  config: {
+  input: CreateRouteInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateRouteResult<Fields>> {
+  const payload = {
+    action: "create_route",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateRouteResult<Fields>;
+}
+
+
+export type ValidateCreateRouteResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateRoute(
+  config: {
+  input: CreateRouteInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateRouteResult> {
+  const payload = {
+    action: "create_route",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateRouteResult;
+}
+
+
+export type GetRoutesByTemplateInput = {
+  layoutTemplateId: UUID;
+};
+
+export type GetRoutesByTemplateValidationErrors = {
+  layoutTemplateId?: string[];
+};
+
+export type GetRoutesByTemplateFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteResourceSchema>[];
+
+type InferGetRoutesByTemplateResult<
+  Fields extends GetRoutesByTemplateFields,
+> = Array<InferResult<FmmaFacilitiesInspectionRouteResourceSchema, Fields>>;
+
+export type GetRoutesByTemplateResult<Fields extends GetRoutesByTemplateFields> = | { success: true; data: InferGetRoutesByTemplateResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getRoutesByTemplate<Fields extends GetRoutesByTemplateFields>(
+  config: {
+  input: GetRoutesByTemplateInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesInspectionRouteFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetRoutesByTemplateResult<Fields>> {
+  const payload = {
+    action: "get_routes_by_template",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetRoutesByTemplateResult<Fields>;
+}
+
+
+export type ValidateGetRoutesByTemplateResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetRoutesByTemplate(
+  config: {
+  input: GetRoutesByTemplateInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetRoutesByTemplateResult> {
+  const payload = {
+    action: "get_routes_by_template",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetRoutesByTemplateResult;
+}
+
+
+export type ApproveRouteInput = {
+  approvedByUserId: UUID;
+};
+
+export type ApproveRouteValidationErrors = {
+  approvedByUserId?: string[];
+};
+
+export type ApproveRouteFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteResourceSchema>[];
+
+type InferApproveRouteResult<
+  Fields extends ApproveRouteFields,
+> = InferResult<FmmaFacilitiesInspectionRouteResourceSchema, Fields>;
+
+export type ApproveRouteResult<Fields extends ApproveRouteFields> = | { success: true; data: InferApproveRouteResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function approveRoute<Fields extends ApproveRouteFields>(
+  config: {
+  primaryKey: UUID;
+  input: ApproveRouteInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ApproveRouteResult<Fields>> {
+  const payload = {
+    action: "approve_route",
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ApproveRouteResult<Fields>;
+}
+
+
+export type ValidateApproveRouteResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateApproveRoute(
+  config: {
+  primaryKey: string;
+  input: ApproveRouteInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateApproveRouteResult> {
+  const payload = {
+    action: "approve_route",
+    primaryKey: config.primaryKey,
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateApproveRouteResult;
+}
+
+
+export type ListRouteStepsFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteStepResourceSchema>[];
+
+type InferListRouteStepsResult<
+  Fields extends ListRouteStepsFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesInspectionRouteStepResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesInspectionRouteStepResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListRouteStepsResult<Fields extends ListRouteStepsFields> = | { success: true; data: InferListRouteStepsResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listRouteSteps<Fields extends ListRouteStepsFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesInspectionRouteStepFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListRouteStepsResult<Fields>> {
+  const payload = {
+    action: "list_route_steps",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListRouteStepsResult<Fields>;
+}
+
+
+export type ValidateListRouteStepsResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListRouteSteps(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListRouteStepsResult> {
+  const payload = {
+    action: "list_route_steps"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListRouteStepsResult;
+}
+
+
+export type CreateRouteStepInput = {
+  stepOrder: number;
+  stepName: string;
+  stepCode: string;
+  stepType: string;
+  buildingId?: UUID | null;
+  zoneId?: UUID | null;
+  roomId?: UUID | null;
+  locationDescription?: string | null;
+  instructions: string;
+  estimatedMinutes: number;
+  priorityLevel?: string | null;
+  expectedAssetCount?: number | null;
+  expectedAssetTypes?: Array<string> | null;
+  mandatoryChecks?: Array<string> | null;
+  photoRequired?: boolean | null;
+  photoTypesRequired?: Array<string> | null;
+  minPhotosRequired?: number | null;
+  gpsWaypointLat?: Decimal | null;
+  gpsWaypointLng?: Decimal | null;
+  navigationNotes?: string | null;
+  completionCriteria?: string | null;
+  isOptional?: boolean | null;
+  skipConditions?: string | null;
+  inspectionRouteId: UUID;
+};
+
+export type CreateRouteStepValidationErrors = {
+  stepOrder?: string[];
+  stepName?: string[];
+  stepCode?: string[];
+  stepType?: string[];
+  buildingId?: string[];
+  zoneId?: string[];
+  roomId?: string[];
+  locationDescription?: string[];
+  instructions?: string[];
+  estimatedMinutes?: string[];
+  priorityLevel?: string[];
+  expectedAssetCount?: string[];
+  expectedAssetTypes?: string[][];
+  mandatoryChecks?: string[][];
+  photoRequired?: string[];
+  photoTypesRequired?: string[][];
+  minPhotosRequired?: string[];
+  gpsWaypointLat?: string[];
+  gpsWaypointLng?: string[];
+  navigationNotes?: string[];
+  completionCriteria?: string[];
+  isOptional?: string[];
+  skipConditions?: string[];
+  inspectionRouteId?: string[];
+};
+
+export type CreateRouteStepFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteStepResourceSchema>[];
+
+type InferCreateRouteStepResult<
+  Fields extends CreateRouteStepFields,
+> = InferResult<FmmaFacilitiesInspectionRouteStepResourceSchema, Fields>;
+
+export type CreateRouteStepResult<Fields extends CreateRouteStepFields> = | { success: true; data: InferCreateRouteStepResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createRouteStep<Fields extends CreateRouteStepFields>(
+  config: {
+  input: CreateRouteStepInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateRouteStepResult<Fields>> {
+  const payload = {
+    action: "create_route_step",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateRouteStepResult<Fields>;
+}
+
+
+export type ValidateCreateRouteStepResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateRouteStep(
+  config: {
+  input: CreateRouteStepInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateRouteStepResult> {
+  const payload = {
+    action: "create_route_step",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateRouteStepResult;
+}
+
+
+export type GetStepsByRouteInput = {
+  inspectionRouteId: UUID;
+};
+
+export type GetStepsByRouteValidationErrors = {
+  inspectionRouteId?: string[];
+};
+
+export type GetStepsByRouteFields = UnifiedFieldSelection<FmmaFacilitiesInspectionRouteStepResourceSchema>[];
+
+type InferGetStepsByRouteResult<
+  Fields extends GetStepsByRouteFields,
+> = Array<InferResult<FmmaFacilitiesInspectionRouteStepResourceSchema, Fields>>;
+
+export type GetStepsByRouteResult<Fields extends GetStepsByRouteFields> = | { success: true; data: InferGetStepsByRouteResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getStepsByRoute<Fields extends GetStepsByRouteFields>(
+  config: {
+  input: GetStepsByRouteInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesInspectionRouteStepFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetStepsByRouteResult<Fields>> {
+  const payload = {
+    action: "get_steps_by_route",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetStepsByRouteResult<Fields>;
+}
+
+
+export type ValidateGetStepsByRouteResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetStepsByRoute(
+  config: {
+  input: GetStepsByRouteInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetStepsByRouteResult> {
+  const payload = {
+    action: "get_steps_by_route",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetStepsByRouteResult;
+}
+
+
+export type ListAssetTemplatesFields = UnifiedFieldSelection<FmmaFacilitiesAssetTemplateResourceSchema>[];
+
+type InferListAssetTemplatesResult<
+  Fields extends ListAssetTemplatesFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesAssetTemplateResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesAssetTemplateResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListAssetTemplatesResult<Fields extends ListAssetTemplatesFields> = | { success: true; data: InferListAssetTemplatesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listAssetTemplates<Fields extends ListAssetTemplatesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetTemplateFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListAssetTemplatesResult<Fields>> {
+  const payload = {
+    action: "list_asset_templates",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListAssetTemplatesResult<Fields>;
+}
+
+
+export type ValidateListAssetTemplatesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListAssetTemplates(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListAssetTemplatesResult> {
+  const payload = {
+    action: "list_asset_templates"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListAssetTemplatesResult;
+}
+
+
+export type CreateAssetTemplateInput = {
+  templateName: string;
+  templateCode: string;
+  version?: string | null;
+  assetType: string;
+  assetCategory: string;
+  manufacturerSpecs?: string | null;
+  modelNumber?: string | null;
+  standardBrand?: string | null;
+  complianceStandards?: Array<string> | null;
+  mandatoryCertifications?: Array<string> | null;
+  safetyRequirements?: string | null;
+  expectedLifespanYears?: number | null;
+  maintenanceSchedule: string;
+  maintenanceInstructions?: string | null;
+  replacementCriteria?: string | null;
+  inspectionFrequency: string;
+  inspectionChecklist?: Array<string> | null;
+  commonDefectCodes?: Array<string> | null;
+  criticalFailureSigns?: Array<string> | null;
+  estimatedUnitCost?: Decimal | null;
+  procurementCategory?: string | null;
+  supplierSpecifications?: string | null;
+  targetRoomTypeId?: UUID | null;
+};
+
+export type CreateAssetTemplateValidationErrors = {
+  templateName?: string[];
+  templateCode?: string[];
+  version?: string[];
+  assetType?: string[];
+  assetCategory?: string[];
+  manufacturerSpecs?: string[];
+  modelNumber?: string[];
+  standardBrand?: string[];
+  complianceStandards?: string[][];
+  mandatoryCertifications?: string[][];
+  safetyRequirements?: string[];
+  expectedLifespanYears?: string[];
+  maintenanceSchedule?: string[];
+  maintenanceInstructions?: string[];
+  replacementCriteria?: string[];
+  inspectionFrequency?: string[];
+  inspectionChecklist?: string[][];
+  commonDefectCodes?: string[][];
+  criticalFailureSigns?: string[][];
+  estimatedUnitCost?: string[];
+  procurementCategory?: string[];
+  supplierSpecifications?: string[];
+  targetRoomTypeId?: string[];
+};
+
+export type CreateAssetTemplateFields = UnifiedFieldSelection<FmmaFacilitiesAssetTemplateResourceSchema>[];
+
+type InferCreateAssetTemplateResult<
+  Fields extends CreateAssetTemplateFields,
+> = InferResult<FmmaFacilitiesAssetTemplateResourceSchema, Fields>;
+
+export type CreateAssetTemplateResult<Fields extends CreateAssetTemplateFields> = | { success: true; data: InferCreateAssetTemplateResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createAssetTemplate<Fields extends CreateAssetTemplateFields>(
+  config: {
+  input: CreateAssetTemplateInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateAssetTemplateResult<Fields>> {
+  const payload = {
+    action: "create_asset_template",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateAssetTemplateResult<Fields>;
+}
+
+
+export type ValidateCreateAssetTemplateResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateAssetTemplate(
+  config: {
+  input: CreateAssetTemplateInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateAssetTemplateResult> {
+  const payload = {
+    action: "create_asset_template",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateAssetTemplateResult;
+}
+
+
+export type GetTemplatesByTypeInput = {
+  assetType: string;
+};
+
+export type GetTemplatesByTypeValidationErrors = {
+  assetType?: string[];
+};
+
+export type GetTemplatesByTypeFields = UnifiedFieldSelection<FmmaFacilitiesAssetTemplateResourceSchema>[];
+
+type InferGetTemplatesByTypeResult<
+  Fields extends GetTemplatesByTypeFields,
+> = Array<InferResult<FmmaFacilitiesAssetTemplateResourceSchema, Fields>>;
+
+export type GetTemplatesByTypeResult<Fields extends GetTemplatesByTypeFields> = | { success: true; data: InferGetTemplatesByTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getTemplatesByType<Fields extends GetTemplatesByTypeFields>(
+  config: {
+  input: GetTemplatesByTypeInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetTemplateFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetTemplatesByTypeResult<Fields>> {
+  const payload = {
+    action: "get_templates_by_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetTemplatesByTypeResult<Fields>;
+}
+
+
+export type ValidateGetTemplatesByTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetTemplatesByType(
+  config: {
+  input: GetTemplatesByTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetTemplatesByTypeResult> {
+  const payload = {
+    action: "get_templates_by_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetTemplatesByTypeResult;
+}
+
+
+export type GetApprovedTemplatesFields = UnifiedFieldSelection<FmmaFacilitiesAssetTemplateResourceSchema>[];
+
+type InferGetApprovedTemplatesResult<
+  Fields extends GetApprovedTemplatesFields,
+> = Array<InferResult<FmmaFacilitiesAssetTemplateResourceSchema, Fields>>;
+
+export type GetApprovedTemplatesResult<Fields extends GetApprovedTemplatesFields> = | { success: true; data: InferGetApprovedTemplatesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getApprovedTemplates<Fields extends GetApprovedTemplatesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesAssetTemplateFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetApprovedTemplatesResult<Fields>> {
+  const payload = {
+    action: "get_approved_templates",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetApprovedTemplatesResult<Fields>;
+}
+
+
+export type ValidateGetApprovedTemplatesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetApprovedTemplates(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetApprovedTemplatesResult> {
+  const payload = {
+    action: "get_approved_templates"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetApprovedTemplatesResult;
+}
+
+
+export type ListExternalAreasFields = UnifiedFieldSelection<FmmaFacilitiesExternalAreaResourceSchema>[];
+
+type InferListExternalAreasResult<
+  Fields extends ListExternalAreasFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesExternalAreaResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesExternalAreaResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListExternalAreasResult<Fields extends ListExternalAreasFields> = | { success: true; data: InferListExternalAreasResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listExternalAreas<Fields extends ListExternalAreasFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAreaFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListExternalAreasResult<Fields>> {
+  const payload = {
+    action: "list_external_areas",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListExternalAreasResult<Fields>;
+}
+
+
+export type ValidateListExternalAreasResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListExternalAreas(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListExternalAreasResult> {
+  const payload = {
+    action: "list_external_areas"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListExternalAreasResult;
+}
+
+
+export type CreateExternalAreaInput = {
+  name: string;
+  code: string;
+  areaType: string;
+  areaSqm?: Decimal | null;
+  hasLighting?: boolean | null;
+  hasSecurityCameras?: boolean | null;
+  accessControlType?: string | null;
+  maintenancePriority?: string | null;
+  description?: string | null;
+  layoutTemplateId: UUID;
+};
+
+export type CreateExternalAreaValidationErrors = {
+  name?: string[];
+  code?: string[];
+  areaType?: string[];
+  areaSqm?: string[];
+  hasLighting?: string[];
+  hasSecurityCameras?: string[];
+  accessControlType?: string[];
+  maintenancePriority?: string[];
+  description?: string[];
+  layoutTemplateId?: string[];
+};
+
+export type CreateExternalAreaFields = UnifiedFieldSelection<FmmaFacilitiesExternalAreaResourceSchema>[];
+
+type InferCreateExternalAreaResult<
+  Fields extends CreateExternalAreaFields,
+> = InferResult<FmmaFacilitiesExternalAreaResourceSchema, Fields>;
+
+export type CreateExternalAreaResult<Fields extends CreateExternalAreaFields> = | { success: true; data: InferCreateExternalAreaResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createExternalArea<Fields extends CreateExternalAreaFields>(
+  config: {
+  input: CreateExternalAreaInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateExternalAreaResult<Fields>> {
+  const payload = {
+    action: "create_external_area",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateExternalAreaResult<Fields>;
+}
+
+
+export type ValidateCreateExternalAreaResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateExternalArea(
+  config: {
+  input: CreateExternalAreaInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateExternalAreaResult> {
+  const payload = {
+    action: "create_external_area",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateExternalAreaResult;
+}
+
+
+export type GetExternalAreasByTemplateInput = {
+  layoutTemplateId: UUID;
+};
+
+export type GetExternalAreasByTemplateValidationErrors = {
+  layoutTemplateId?: string[];
+};
+
+export type GetExternalAreasByTemplateFields = UnifiedFieldSelection<FmmaFacilitiesExternalAreaResourceSchema>[];
+
+type InferGetExternalAreasByTemplateResult<
+  Fields extends GetExternalAreasByTemplateFields,
+> = Array<InferResult<FmmaFacilitiesExternalAreaResourceSchema, Fields>>;
+
+export type GetExternalAreasByTemplateResult<Fields extends GetExternalAreasByTemplateFields> = | { success: true; data: InferGetExternalAreasByTemplateResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getExternalAreasByTemplate<Fields extends GetExternalAreasByTemplateFields>(
+  config: {
+  input: GetExternalAreasByTemplateInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAreaFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetExternalAreasByTemplateResult<Fields>> {
+  const payload = {
+    action: "get_external_areas_by_template",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetExternalAreasByTemplateResult<Fields>;
+}
+
+
+export type ValidateGetExternalAreasByTemplateResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetExternalAreasByTemplate(
+  config: {
+  input: GetExternalAreasByTemplateInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetExternalAreasByTemplateResult> {
+  const payload = {
+    action: "get_external_areas_by_template",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetExternalAreasByTemplateResult;
+}
+
+
+export type GetExternalAreasByTypeInput = {
+  areaType: string;
+};
+
+export type GetExternalAreasByTypeValidationErrors = {
+  areaType?: string[];
+};
+
+export type GetExternalAreasByTypeFields = UnifiedFieldSelection<FmmaFacilitiesExternalAreaResourceSchema>[];
+
+type InferGetExternalAreasByTypeResult<
+  Fields extends GetExternalAreasByTypeFields,
+> = Array<InferResult<FmmaFacilitiesExternalAreaResourceSchema, Fields>>;
+
+export type GetExternalAreasByTypeResult<Fields extends GetExternalAreasByTypeFields> = | { success: true; data: InferGetExternalAreasByTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getExternalAreasByType<Fields extends GetExternalAreasByTypeFields>(
+  config: {
+  input: GetExternalAreasByTypeInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAreaFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetExternalAreasByTypeResult<Fields>> {
+  const payload = {
+    action: "get_external_areas_by_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetExternalAreasByTypeResult<Fields>;
+}
+
+
+export type ValidateGetExternalAreasByTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetExternalAreasByType(
+  config: {
+  input: GetExternalAreasByTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetExternalAreasByTypeResult> {
+  const payload = {
+    action: "get_external_areas_by_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetExternalAreasByTypeResult;
+}
+
+
+export type ListExternalSectionsFields = UnifiedFieldSelection<FmmaFacilitiesExternalSectionResourceSchema>[];
+
+type InferListExternalSectionsResult<
+  Fields extends ListExternalSectionsFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesExternalSectionResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesExternalSectionResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListExternalSectionsResult<Fields extends ListExternalSectionsFields> = | { success: true; data: InferListExternalSectionsResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listExternalSections<Fields extends ListExternalSectionsFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalSectionFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListExternalSectionsResult<Fields>> {
+  const payload = {
+    action: "list_external_sections",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListExternalSectionsResult<Fields>;
+}
+
+
+export type ValidateListExternalSectionsResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListExternalSections(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListExternalSectionsResult> {
+  const payload = {
+    action: "list_external_sections"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListExternalSectionsResult;
+}
+
+
+export type CreateExternalSectionInput = {
+  name: string;
+  code: string;
+  sectionType: string;
+  areaSqm?: Decimal | null;
+  surfaceType?: string | null;
+  drainageType?: string | null;
+  accessibilityCompliant?: boolean | null;
+  requiresSpecialAccess?: boolean | null;
+  inspectionFrequency?: string | null;
+  description?: string | null;
+  externalAreaId: UUID;
+};
+
+export type CreateExternalSectionValidationErrors = {
+  name?: string[];
+  code?: string[];
+  sectionType?: string[];
+  areaSqm?: string[];
+  surfaceType?: string[];
+  drainageType?: string[];
+  accessibilityCompliant?: string[];
+  requiresSpecialAccess?: string[];
+  inspectionFrequency?: string[];
+  description?: string[];
+  externalAreaId?: string[];
+};
+
+export type CreateExternalSectionFields = UnifiedFieldSelection<FmmaFacilitiesExternalSectionResourceSchema>[];
+
+type InferCreateExternalSectionResult<
+  Fields extends CreateExternalSectionFields,
+> = InferResult<FmmaFacilitiesExternalSectionResourceSchema, Fields>;
+
+export type CreateExternalSectionResult<Fields extends CreateExternalSectionFields> = | { success: true; data: InferCreateExternalSectionResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createExternalSection<Fields extends CreateExternalSectionFields>(
+  config: {
+  input: CreateExternalSectionInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateExternalSectionResult<Fields>> {
+  const payload = {
+    action: "create_external_section",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateExternalSectionResult<Fields>;
+}
+
+
+export type ValidateCreateExternalSectionResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateExternalSection(
+  config: {
+  input: CreateExternalSectionInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateExternalSectionResult> {
+  const payload = {
+    action: "create_external_section",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateExternalSectionResult;
+}
+
+
+export type GetExternalSectionsByAreaInput = {
+  externalAreaId: UUID;
+};
+
+export type GetExternalSectionsByAreaValidationErrors = {
+  externalAreaId?: string[];
+};
+
+export type GetExternalSectionsByAreaFields = UnifiedFieldSelection<FmmaFacilitiesExternalSectionResourceSchema>[];
+
+type InferGetExternalSectionsByAreaResult<
+  Fields extends GetExternalSectionsByAreaFields,
+> = Array<InferResult<FmmaFacilitiesExternalSectionResourceSchema, Fields>>;
+
+export type GetExternalSectionsByAreaResult<Fields extends GetExternalSectionsByAreaFields> = | { success: true; data: InferGetExternalSectionsByAreaResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getExternalSectionsByArea<Fields extends GetExternalSectionsByAreaFields>(
+  config: {
+  input: GetExternalSectionsByAreaInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalSectionFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetExternalSectionsByAreaResult<Fields>> {
+  const payload = {
+    action: "get_external_sections_by_area",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetExternalSectionsByAreaResult<Fields>;
+}
+
+
+export type ValidateGetExternalSectionsByAreaResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetExternalSectionsByArea(
+  config: {
+  input: GetExternalSectionsByAreaInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetExternalSectionsByAreaResult> {
+  const payload = {
+    action: "get_external_sections_by_area",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetExternalSectionsByAreaResult;
+}
+
+
+export type ListExternalAssetsFields = UnifiedFieldSelection<FmmaFacilitiesExternalAssetResourceSchema>[];
+
+type InferListExternalAssetsResult<
+  Fields extends ListExternalAssetsFields,
+> = {
+  results: Array<InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  offset: number;
+  count?: number | null;
+  type: "offset";
+} | {
+  results: Array<InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>>;
+  hasMore: boolean;
+  limit: number;
+  after: string | null;
+  before: string | null;
+  previousPage: string;
+  nextPage: string;
+  count?: number | null;
+  type: "keyset";
+};
+
+export type ListExternalAssetsResult<Fields extends ListExternalAssetsFields> = | { success: true; data: InferListExternalAssetsResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function listExternalAssets<Fields extends ListExternalAssetsFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAssetFilterInput;
+  sort?: string;
+  page?: (
+    {
+      limit?: number;
+      offset?: number;
+      count?: boolean;
+    } | {
+      limit?: number;
+      after?: string;
+      before?: string;
+    }
+  );
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ListExternalAssetsResult<Fields>> {
+  const payload = {
+    action: "list_external_assets",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ListExternalAssetsResult<Fields>;
+}
+
+
+export type ValidateListExternalAssetsResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateListExternalAssets(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateListExternalAssetsResult> {
+  const payload = {
+    action: "list_external_assets"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateListExternalAssetsResult;
+}
+
+
+export type CreateExternalAssetInput = {
+  name: string;
+  code: string;
+  assetType: string;
+  assetCategory: string;
+  brand?: string | null;
+  model?: string | null;
+  serialNumber?: string | null;
+  installationDate?: AshDate | null;
+  warrantyExpiryDate?: AshDate | null;
+  conditionStatus?: string | null;
+  maintenanceSchedule?: string | null;
+  weatherProtectionRating?: string | null;
+  securityLevel?: string | null;
+  isSafetyCritical?: boolean | null;
+  isMonitored?: boolean | null;
+  inspectionNotes?: string | null;
+  externalSectionId: UUID;
+};
+
+export type CreateExternalAssetValidationErrors = {
+  name?: string[];
+  code?: string[];
+  assetType?: string[];
+  assetCategory?: string[];
+  brand?: string[];
+  model?: string[];
+  serialNumber?: string[];
+  installationDate?: string[];
+  warrantyExpiryDate?: string[];
+  conditionStatus?: string[];
+  maintenanceSchedule?: string[];
+  weatherProtectionRating?: string[];
+  securityLevel?: string[];
+  isSafetyCritical?: string[];
+  isMonitored?: string[];
+  inspectionNotes?: string[];
+  externalSectionId?: string[];
+};
+
+export type CreateExternalAssetFields = UnifiedFieldSelection<FmmaFacilitiesExternalAssetResourceSchema>[];
+
+type InferCreateExternalAssetResult<
+  Fields extends CreateExternalAssetFields,
+> = InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>;
+
+export type CreateExternalAssetResult<Fields extends CreateExternalAssetFields> = | { success: true; data: InferCreateExternalAssetResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function createExternalAsset<Fields extends CreateExternalAssetFields>(
+  config: {
+  input: CreateExternalAssetInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CreateExternalAssetResult<Fields>> {
+  const payload = {
+    action: "create_external_asset",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CreateExternalAssetResult<Fields>;
+}
+
+
+export type ValidateCreateExternalAssetResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCreateExternalAsset(
+  config: {
+  input: CreateExternalAssetInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCreateExternalAssetResult> {
+  const payload = {
+    action: "create_external_asset",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCreateExternalAssetResult;
+}
+
+
+export type GetExternalAssetsBySectionInput = {
+  externalSectionId: UUID;
+};
+
+export type GetExternalAssetsBySectionValidationErrors = {
+  externalSectionId?: string[];
+};
+
+export type GetExternalAssetsBySectionFields = UnifiedFieldSelection<FmmaFacilitiesExternalAssetResourceSchema>[];
+
+type InferGetExternalAssetsBySectionResult<
+  Fields extends GetExternalAssetsBySectionFields,
+> = Array<InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>>;
+
+export type GetExternalAssetsBySectionResult<Fields extends GetExternalAssetsBySectionFields> = | { success: true; data: InferGetExternalAssetsBySectionResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getExternalAssetsBySection<Fields extends GetExternalAssetsBySectionFields>(
+  config: {
+  input: GetExternalAssetsBySectionInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetExternalAssetsBySectionResult<Fields>> {
+  const payload = {
+    action: "get_external_assets_by_section",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetExternalAssetsBySectionResult<Fields>;
+}
+
+
+export type ValidateGetExternalAssetsBySectionResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetExternalAssetsBySection(
+  config: {
+  input: GetExternalAssetsBySectionInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetExternalAssetsBySectionResult> {
+  const payload = {
+    action: "get_external_assets_by_section",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetExternalAssetsBySectionResult;
+}
+
+
+export type GetExternalAssetsByTypeInput = {
+  assetType: string;
+};
+
+export type GetExternalAssetsByTypeValidationErrors = {
+  assetType?: string[];
+};
+
+export type GetExternalAssetsByTypeFields = UnifiedFieldSelection<FmmaFacilitiesExternalAssetResourceSchema>[];
+
+type InferGetExternalAssetsByTypeResult<
+  Fields extends GetExternalAssetsByTypeFields,
+> = Array<InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>>;
+
+export type GetExternalAssetsByTypeResult<Fields extends GetExternalAssetsByTypeFields> = | { success: true; data: InferGetExternalAssetsByTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getExternalAssetsByType<Fields extends GetExternalAssetsByTypeFields>(
+  config: {
+  input: GetExternalAssetsByTypeInput;
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetExternalAssetsByTypeResult<Fields>> {
+  const payload = {
+    action: "get_external_assets_by_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetExternalAssetsByTypeResult<Fields>;
+}
+
+
+export type ValidateGetExternalAssetsByTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetExternalAssetsByType(
+  config: {
+  input: GetExternalAssetsByTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetExternalAssetsByTypeResult> {
+  const payload = {
+    action: "get_external_assets_by_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetExternalAssetsByTypeResult;
+}
+
+
+export type GetSafetyCriticalExternalFields = UnifiedFieldSelection<FmmaFacilitiesExternalAssetResourceSchema>[];
+
+type InferGetSafetyCriticalExternalResult<
+  Fields extends GetSafetyCriticalExternalFields,
+> = Array<InferResult<FmmaFacilitiesExternalAssetResourceSchema, Fields>>;
+
+export type GetSafetyCriticalExternalResult<Fields extends GetSafetyCriticalExternalFields> = | { success: true; data: InferGetSafetyCriticalExternalResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getSafetyCriticalExternal<Fields extends GetSafetyCriticalExternalFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaFacilitiesExternalAssetFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetSafetyCriticalExternalResult<Fields>> {
+  const payload = {
+    action: "get_safety_critical_external",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetSafetyCriticalExternalResult<Fields>;
+}
+
+
+export type ValidateGetSafetyCriticalExternalResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetSafetyCriticalExternal(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetSafetyCriticalExternalResult> {
+  const payload = {
+    action: "get_safety_critical_external"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetSafetyCriticalExternalResult;
 }
 
 
@@ -5699,11 +11804,16 @@ export async function listUsers<Fields extends ListUsersFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListUsersResult<Fields>> {
   const payload = {
     action: "list_users",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -5711,11 +11821,15 @@ export async function listUsers<Fields extends ListUsersFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5746,11 +11860,12 @@ export type ValidateListUsersResult =
 export async function validateListUsers(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListUsersResult> {
   const payload = {
-    action: "list_users",
-    ...config
+    action: "list_users"
   };
 
   const headers: Record<string, string> = {
@@ -5758,11 +11873,15 @@ export async function validateListUsers(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5775,6 +11894,28 @@ export async function validateListUsers(
   return result as ValidateListUsersResult;
 }
 
+
+export type CreateUserInput = {
+  name: string;
+  email: string;
+  phone?: string | null;
+  role: string;
+  employeeId: string;
+  department?: string | null;
+  isActive?: boolean | null;
+  passwordHash: string;
+};
+
+export type CreateUserValidationErrors = {
+  name?: string[];
+  email?: string[];
+  phone?: string[];
+  role?: string[];
+  employeeId?: string[];
+  department?: string[];
+  isActive?: string[];
+  passwordHash?: string[];
+};
 
 export type CreateUserFields = UnifiedFieldSelection<FmmaAccountsUserResourceSchema>[];
 
@@ -5796,13 +11937,17 @@ export type CreateUserResult<Fields extends CreateUserFields> = | { success: tru
 
 export async function createUser<Fields extends CreateUserFields>(
   config: {
+  input: CreateUserInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateUserResult<Fields>> {
   const payload = {
     action: "create_user",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -5810,11 +11955,15 @@ export async function createUser<Fields extends CreateUserFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5844,12 +11993,15 @@ export type ValidateCreateUserResult =
 
 export async function validateCreateUser(
   config: {
+  input: CreateUserInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateUserResult> {
   const payload = {
     action: "create_user",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -5857,11 +12009,15 @@ export async function validateCreateUser(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5908,11 +12064,16 @@ export async function getUsersByRole<Fields extends GetUsersByRoleFields>(
   filter?: FmmaAccountsUserFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetUsersByRoleResult<Fields>> {
   const payload = {
     action: "get_users_by_role",
-    ...config
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -5920,11 +12081,15 @@ export async function getUsersByRole<Fields extends GetUsersByRoleFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -5956,11 +12121,13 @@ export async function validateGetUsersByRole(
   config: {
   input: GetUsersByRoleInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetUsersByRoleResult> {
   const payload = {
     action: "get_users_by_role",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -5968,11 +12135,15 @@ export async function validateGetUsersByRole(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6010,11 +12181,15 @@ export async function getActiveUsers<Fields extends GetActiveUsersFields>(
   filter?: FmmaAccountsUserFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetActiveUsersResult<Fields>> {
   const payload = {
     action: "get_active_users",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -6022,11 +12197,15 @@ export async function getActiveUsers<Fields extends GetActiveUsersFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6057,11 +12236,12 @@ export type ValidateGetActiveUsersResult =
 export async function validateGetActiveUsers(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetActiveUsersResult> {
   const payload = {
-    action: "get_active_users",
-    ...config
+    action: "get_active_users"
   };
 
   const headers: Record<string, string> = {
@@ -6069,11 +12249,15 @@ export async function validateGetActiveUsers(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6139,11 +12323,16 @@ export async function listDefectCodes<Fields extends ListDefectCodesFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListDefectCodesResult<Fields>> {
   const payload = {
     action: "list_defect_codes",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -6151,11 +12340,15 @@ export async function listDefectCodes<Fields extends ListDefectCodesFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6186,11 +12379,12 @@ export type ValidateListDefectCodesResult =
 export async function validateListDefectCodes(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListDefectCodesResult> {
   const payload = {
-    action: "list_defect_codes",
-    ...config
+    action: "list_defect_codes"
   };
 
   const headers: Record<string, string> = {
@@ -6198,11 +12392,15 @@ export async function validateListDefectCodes(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6269,11 +12467,14 @@ export async function createDefectCode<Fields extends CreateDefectCodeFields>(
   input: CreateDefectCodeInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateDefectCodeResult<Fields>> {
   const payload = {
     action: "create_defect_code",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -6281,11 +12482,15 @@ export async function createDefectCode<Fields extends CreateDefectCodeFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6317,11 +12522,13 @@ export async function validateCreateDefectCode(
   config: {
   input: CreateDefectCodeInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateDefectCodeResult> {
   const payload = {
     action: "create_defect_code",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -6329,11 +12536,15 @@ export async function validateCreateDefectCode(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6380,11 +12591,16 @@ export async function searchDefectCodes<Fields extends SearchDefectCodesFields>(
   filter?: FmmaInspectionsDefectCodeFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<SearchDefectCodesResult<Fields>> {
   const payload = {
     action: "search_defect_codes",
-    ...config
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -6392,11 +12608,15 @@ export async function searchDefectCodes<Fields extends SearchDefectCodesFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6428,11 +12648,13 @@ export async function validateSearchDefectCodes(
   config: {
   input: SearchDefectCodesInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateSearchDefectCodesResult> {
   const payload = {
     action: "search_defect_codes",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -6440,11 +12662,15 @@ export async function validateSearchDefectCodes(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6455,6 +12681,486 @@ export async function validateSearchDefectCodes(
 
   const result = await response.json();
   return result as ValidateSearchDefectCodesResult;
+}
+
+
+export type GetDefectCodesByCategoryInput = {
+  category: string;
+};
+
+export type GetDefectCodesByCategoryValidationErrors = {
+  category?: string[];
+};
+
+export type GetDefectCodesByCategoryFields = UnifiedFieldSelection<FmmaInspectionsDefectCodeResourceSchema>[];
+
+type InferGetDefectCodesByCategoryResult<
+  Fields extends GetDefectCodesByCategoryFields,
+> = Array<InferResult<FmmaInspectionsDefectCodeResourceSchema, Fields>>;
+
+export type GetDefectCodesByCategoryResult<Fields extends GetDefectCodesByCategoryFields> = | { success: true; data: InferGetDefectCodesByCategoryResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getDefectCodesByCategory<Fields extends GetDefectCodesByCategoryFields>(
+  config: {
+  input: GetDefectCodesByCategoryInput;
+  fields: Fields;
+  filter?: FmmaInspectionsDefectCodeFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetDefectCodesByCategoryResult<Fields>> {
+  const payload = {
+    action: "get_defect_codes_by_category",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetDefectCodesByCategoryResult<Fields>;
+}
+
+
+export type ValidateGetDefectCodesByCategoryResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetDefectCodesByCategory(
+  config: {
+  input: GetDefectCodesByCategoryInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetDefectCodesByCategoryResult> {
+  const payload = {
+    action: "get_defect_codes_by_category",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetDefectCodesByCategoryResult;
+}
+
+
+export type GetDefectCodesByAssetTypeInput = {
+  assetType: string;
+};
+
+export type GetDefectCodesByAssetTypeValidationErrors = {
+  assetType?: string[];
+};
+
+export type GetDefectCodesByAssetTypeFields = UnifiedFieldSelection<FmmaInspectionsDefectCodeResourceSchema>[];
+
+type InferGetDefectCodesByAssetTypeResult<
+  Fields extends GetDefectCodesByAssetTypeFields,
+> = Array<InferResult<FmmaInspectionsDefectCodeResourceSchema, Fields>>;
+
+export type GetDefectCodesByAssetTypeResult<Fields extends GetDefectCodesByAssetTypeFields> = | { success: true; data: InferGetDefectCodesByAssetTypeResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getDefectCodesByAssetType<Fields extends GetDefectCodesByAssetTypeFields>(
+  config: {
+  input: GetDefectCodesByAssetTypeInput;
+  fields: Fields;
+  filter?: FmmaInspectionsDefectCodeFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetDefectCodesByAssetTypeResult<Fields>> {
+  const payload = {
+    action: "get_defect_codes_by_asset_type",
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetDefectCodesByAssetTypeResult<Fields>;
+}
+
+
+export type ValidateGetDefectCodesByAssetTypeResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetDefectCodesByAssetType(
+  config: {
+  input: GetDefectCodesByAssetTypeInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetDefectCodesByAssetTypeResult> {
+  const payload = {
+    action: "get_defect_codes_by_asset_type",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetDefectCodesByAssetTypeResult;
+}
+
+
+export type GetSafetyCriticalCodesFields = UnifiedFieldSelection<FmmaInspectionsDefectCodeResourceSchema>[];
+
+type InferGetSafetyCriticalCodesResult<
+  Fields extends GetSafetyCriticalCodesFields,
+> = Array<InferResult<FmmaInspectionsDefectCodeResourceSchema, Fields>>;
+
+export type GetSafetyCriticalCodesResult<Fields extends GetSafetyCriticalCodesFields> = | { success: true; data: InferGetSafetyCriticalCodesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getSafetyCriticalCodes<Fields extends GetSafetyCriticalCodesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaInspectionsDefectCodeFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetSafetyCriticalCodesResult<Fields>> {
+  const payload = {
+    action: "get_safety_critical_codes",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetSafetyCriticalCodesResult<Fields>;
+}
+
+
+export type ValidateGetSafetyCriticalCodesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetSafetyCriticalCodes(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetSafetyCriticalCodesResult> {
+  const payload = {
+    action: "get_safety_critical_codes"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetSafetyCriticalCodesResult;
+}
+
+
+export type GetActiveDefectCodesFields = UnifiedFieldSelection<FmmaInspectionsDefectCodeResourceSchema>[];
+
+type InferGetActiveDefectCodesResult<
+  Fields extends GetActiveDefectCodesFields,
+> = Array<InferResult<FmmaInspectionsDefectCodeResourceSchema, Fields>>;
+
+export type GetActiveDefectCodesResult<Fields extends GetActiveDefectCodesFields> = | { success: true; data: InferGetActiveDefectCodesResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getActiveDefectCodes<Fields extends GetActiveDefectCodesFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaInspectionsDefectCodeFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetActiveDefectCodesResult<Fields>> {
+  const payload = {
+    action: "get_active_defect_codes",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetActiveDefectCodesResult<Fields>;
+}
+
+
+export type ValidateGetActiveDefectCodesResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetActiveDefectCodes(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetActiveDefectCodesResult> {
+  const payload = {
+    action: "get_active_defect_codes"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetActiveDefectCodesResult;
 }
 
 
@@ -6510,11 +13216,16 @@ export async function listTaskAssignments<Fields extends ListTaskAssignmentsFiel
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListTaskAssignmentsResult<Fields>> {
   const payload = {
     action: "list_task_assignments",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -6522,11 +13233,15 @@ export async function listTaskAssignments<Fields extends ListTaskAssignmentsFiel
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6557,11 +13272,12 @@ export type ValidateListTaskAssignmentsResult =
 export async function validateListTaskAssignments(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListTaskAssignmentsResult> {
   const payload = {
-    action: "list_task_assignments",
-    ...config
+    action: "list_task_assignments"
   };
 
   const headers: Record<string, string> = {
@@ -6569,11 +13285,15 @@ export async function validateListTaskAssignments(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6597,7 +13317,7 @@ export type CreateTaskAssignmentInput = {
   estimatedDurationMinutes?: number | null;
   assignedInspectorId: UUID;
   assignedSchoolId: UUID;
-  assignedByUserId: UUID;
+  assignedById: UUID;
   notes?: string | null;
   specialInstructions?: string | null;
 };
@@ -6612,7 +13332,7 @@ export type CreateTaskAssignmentValidationErrors = {
   estimatedDurationMinutes?: string[];
   assignedInspectorId?: string[];
   assignedSchoolId?: string[];
-  assignedByUserId?: string[];
+  assignedById?: string[];
   notes?: string[];
   specialInstructions?: string[];
 };
@@ -6640,11 +13360,14 @@ export async function createTaskAssignment<Fields extends CreateTaskAssignmentFi
   input: CreateTaskAssignmentInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateTaskAssignmentResult<Fields>> {
   const payload = {
     action: "create_task_assignment",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -6652,11 +13375,15 @@ export async function createTaskAssignment<Fields extends CreateTaskAssignmentFi
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6688,11 +13415,13 @@ export async function validateCreateTaskAssignment(
   config: {
   input: CreateTaskAssignmentInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateTaskAssignmentResult> {
   const payload = {
     action: "create_task_assignment",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -6700,11 +13429,15 @@ export async function validateCreateTaskAssignment(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6742,11 +13475,15 @@ export async function getTodaysTasks<Fields extends GetTodaysTasksFields>(
   filter?: FmmaInspectionsTaskAssignmentFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetTodaysTasksResult<Fields>> {
   const payload = {
     action: "get_todays_tasks",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -6754,11 +13491,15 @@ export async function getTodaysTasks<Fields extends GetTodaysTasksFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6789,11 +13530,12 @@ export type ValidateGetTodaysTasksResult =
 export async function validateGetTodaysTasks(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetTodaysTasksResult> {
   const payload = {
-    action: "get_todays_tasks",
-    ...config
+    action: "get_todays_tasks"
   };
 
   const headers: Record<string, string> = {
@@ -6801,11 +13543,15 @@ export async function validateGetTodaysTasks(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6842,11 +13588,14 @@ export async function startTask<Fields extends StartTaskFields>(
   primaryKey: UUID;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<StartTaskResult<Fields>> {
   const payload = {
     action: "start_task",
-    ...config
+    primaryKey: config.primaryKey,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -6854,11 +13603,15 @@ export async function startTask<Fields extends StartTaskFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6890,11 +13643,13 @@ export async function validateStartTask(
   config: {
   primaryKey: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateStartTaskResult> {
   const payload = {
     action: "start_task",
-    ...config
+    primaryKey: config.primaryKey
   };
 
   const headers: Record<string, string> = {
@@ -6902,11 +13657,15 @@ export async function validateStartTask(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6943,11 +13702,14 @@ export async function completeTask<Fields extends CompleteTaskFields>(
   primaryKey: UUID;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CompleteTaskResult<Fields>> {
   const payload = {
     action: "complete_task",
-    ...config
+    primaryKey: config.primaryKey,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -6955,11 +13717,15 @@ export async function completeTask<Fields extends CompleteTaskFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -6991,11 +13757,13 @@ export async function validateCompleteTask(
   config: {
   primaryKey: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCompleteTaskResult> {
   const payload = {
     action: "complete_task",
-    ...config
+    primaryKey: config.primaryKey
   };
 
   const headers: Record<string, string> = {
@@ -7003,11 +13771,15 @@ export async function validateCompleteTask(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7073,11 +13845,16 @@ export async function listInspections<Fields extends ListInspectionsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListInspectionsResult<Fields>> {
   const payload = {
     action: "list_inspections",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -7085,11 +13862,15 @@ export async function listInspections<Fields extends ListInspectionsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7120,11 +13901,12 @@ export type ValidateListInspectionsResult =
 export async function validateListInspections(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListInspectionsResult> {
   const payload = {
-    action: "list_inspections",
-    ...config
+    action: "list_inspections"
   };
 
   const headers: Record<string, string> = {
@@ -7132,11 +13914,15 @@ export async function validateListInspections(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7201,11 +13987,14 @@ export async function createInspection<Fields extends CreateInspectionFields>(
   input: CreateInspectionInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateInspectionResult<Fields>> {
   const payload = {
     action: "create_inspection",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7213,11 +14002,15 @@ export async function createInspection<Fields extends CreateInspectionFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7249,11 +14042,13 @@ export async function validateCreateInspection(
   config: {
   input: CreateInspectionInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateInspectionResult> {
   const payload = {
     action: "create_inspection",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -7261,11 +14056,15 @@ export async function validateCreateInspection(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7302,11 +14101,14 @@ export async function startWalkthrough<Fields extends StartWalkthroughFields>(
   primaryKey: UUID;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<StartWalkthroughResult<Fields>> {
   const payload = {
     action: "start_walkthrough",
-    ...config
+    primaryKey: config.primaryKey,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7314,11 +14116,15 @@ export async function startWalkthrough<Fields extends StartWalkthroughFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7350,11 +14156,13 @@ export async function validateStartWalkthrough(
   config: {
   primaryKey: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateStartWalkthroughResult> {
   const payload = {
     action: "start_walkthrough",
-    ...config
+    primaryKey: config.primaryKey
   };
 
   const headers: Record<string, string> = {
@@ -7362,11 +14170,15 @@ export async function validateStartWalkthrough(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7412,11 +14224,15 @@ export async function completeInspectionSession<Fields extends CompleteInspectio
   input: CompleteInspectionSessionInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CompleteInspectionSessionResult<Fields>> {
   const payload = {
     action: "complete_inspection_session",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7424,11 +14240,15 @@ export async function completeInspectionSession<Fields extends CompleteInspectio
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7461,11 +14281,14 @@ export async function validateCompleteInspectionSession(
   primaryKey: string;
   input: CompleteInspectionSessionInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCompleteInspectionSessionResult> {
   const payload = {
     action: "complete_inspection_session",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -7473,11 +14296,15 @@ export async function validateCompleteInspectionSession(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7523,11 +14350,15 @@ export async function submitInspection<Fields extends SubmitInspectionFields>(
   input: SubmitInspectionInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<SubmitInspectionResult<Fields>> {
   const payload = {
     action: "submit_inspection",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7535,11 +14366,15 @@ export async function submitInspection<Fields extends SubmitInspectionFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7572,11 +14407,14 @@ export async function validateSubmitInspection(
   primaryKey: string;
   input: SubmitInspectionInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateSubmitInspectionResult> {
   const payload = {
     action: "submit_inspection",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -7584,11 +14422,15 @@ export async function validateSubmitInspection(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7599,6 +14441,126 @@ export async function validateSubmitInspection(
 
   const result = await response.json();
   return result as ValidateSubmitInspectionResult;
+}
+
+
+export type ValidateLocationInput = {
+  agentLatitude: Decimal;
+  agentLongitude: Decimal;
+  schoolId: UUID;
+};
+
+export type ValidateLocationValidationErrors = {
+  agentLatitude?: string[];
+  agentLongitude?: string[];
+  schoolId?: string[];
+};
+
+type InferValidateLocationResult = Record<string, any>;
+
+export type ValidateLocationResult = | { success: true; data: InferValidateLocationResult }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function validateLocation(
+  config: {
+  input: ValidateLocationInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateLocationResult> {
+  const payload = {
+    action: "validate_location",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateLocationResult;
+}
+
+
+export type ValidateValidateLocationResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateValidateLocation(
+  config: {
+  input: ValidateLocationInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateValidateLocationResult> {
+  const payload = {
+    action: "validate_location",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateValidateLocationResult;
 }
 
 
@@ -7654,11 +14616,16 @@ export async function listDefectReports<Fields extends ListDefectReportsFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListDefectReportsResult<Fields>> {
   const payload = {
     action: "list_defect_reports",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -7666,11 +14633,15 @@ export async function listDefectReports<Fields extends ListDefectReportsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7701,11 +14672,12 @@ export type ValidateListDefectReportsResult =
 export async function validateListDefectReports(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListDefectReportsResult> {
   const payload = {
-    action: "list_defect_reports",
-    ...config
+    action: "list_defect_reports"
   };
 
   const headers: Record<string, string> = {
@@ -7713,11 +14685,15 @@ export async function validateListDefectReports(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7794,11 +14770,14 @@ export async function createDefectReport<Fields extends CreateDefectReportFields
   input: CreateDefectReportInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateDefectReportResult<Fields>> {
   const payload = {
     action: "create_defect_report",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7806,11 +14785,15 @@ export async function createDefectReport<Fields extends CreateDefectReportFields
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7842,11 +14825,13 @@ export async function validateCreateDefectReport(
   config: {
   input: CreateDefectReportInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateDefectReportResult> {
   const payload = {
     action: "create_defect_report",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -7854,11 +14839,15 @@ export async function validateCreateDefectReport(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7904,11 +14893,15 @@ export async function acknowledgeDefect<Fields extends AcknowledgeDefectFields>(
   input: AcknowledgeDefectInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<AcknowledgeDefectResult<Fields>> {
   const payload = {
     action: "acknowledge_defect",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -7916,11 +14909,15 @@ export async function acknowledgeDefect<Fields extends AcknowledgeDefectFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -7953,11 +14950,14 @@ export async function validateAcknowledgeDefect(
   primaryKey: string;
   input: AcknowledgeDefectInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateAcknowledgeDefectResult> {
   const payload = {
     action: "acknowledge_defect",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -7965,11 +14965,15 @@ export async function validateAcknowledgeDefect(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8019,11 +15023,15 @@ export async function resolveDefect<Fields extends ResolveDefectFields>(
   input: ResolveDefectInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ResolveDefectResult<Fields>> {
   const payload = {
     action: "resolve_defect",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8031,11 +15039,15 @@ export async function resolveDefect<Fields extends ResolveDefectFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8068,11 +15080,14 @@ export async function validateResolveDefect(
   primaryKey: string;
   input: ResolveDefectInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateResolveDefectResult> {
   const payload = {
     action: "resolve_defect",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8080,11 +15095,15 @@ export async function validateResolveDefect(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8150,11 +15169,16 @@ export async function listPhotos<Fields extends ListPhotosFields>(
     }
   );
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ListPhotosResult<Fields>> {
   const payload = {
     action: "list_photos",
-    ...config
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort }),
+    ...(config.page && { page: config.page })
   };
 
   const headers: Record<string, string> = {
@@ -8162,11 +15186,15 @@ export async function listPhotos<Fields extends ListPhotosFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8197,11 +15225,12 @@ export type ValidateListPhotosResult =
 export async function validateListPhotos(
   config: {
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateListPhotosResult> {
   const payload = {
-    action: "list_photos",
-    ...config
+    action: "list_photos"
   };
 
   const headers: Record<string, string> = {
@@ -8209,11 +15238,15 @@ export async function validateListPhotos(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8300,11 +15333,14 @@ export async function createPhoto<Fields extends CreatePhotoFields>(
   input: CreatePhotoInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreatePhotoResult<Fields>> {
   const payload = {
     action: "create_photo",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8312,11 +15348,15 @@ export async function createPhoto<Fields extends CreatePhotoFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8348,11 +15388,13 @@ export async function validateCreatePhoto(
   config: {
   input: CreatePhotoInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreatePhotoResult> {
   const payload = {
     action: "create_photo",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8360,11 +15402,15 @@ export async function validateCreatePhoto(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8410,11 +15456,15 @@ export async function addAnnotations<Fields extends AddAnnotationsFields>(
   input: AddAnnotationsInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<AddAnnotationsResult<Fields>> {
   const payload = {
     action: "add_annotations",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8422,11 +15472,15 @@ export async function addAnnotations<Fields extends AddAnnotationsFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8459,11 +15513,14 @@ export async function validateAddAnnotations(
   primaryKey: string;
   input: AddAnnotationsInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateAddAnnotationsResult> {
   const payload = {
     action: "add_annotations",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8471,11 +15528,15 @@ export async function validateAddAnnotations(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8486,114 +15547,6 @@ export async function validateAddAnnotations(
 
   const result = await response.json();
   return result as ValidateAddAnnotationsResult;
-}
-
-
-export type ValidateLocationInput = {
-  agentLatitude: Decimal;
-  agentLongitude: Decimal;
-  schoolId: UUID;
-};
-
-export type ValidateLocationValidationErrors = {
-  agentLatitude?: string[];
-  agentLongitude?: string[];
-  schoolId?: string[];
-};
-
-type InferValidateLocationResult = Record<string, any>;
-
-export type ValidateLocationResult = | { success: true; data: InferValidateLocationResult }
-| {
-    success: false;
-    errors: Array<{
-      type: string;
-      message: string;
-      fieldPath?: string;
-      details: Record<string, string>;
-    }>;
-  }
-;
-
-export async function validateLocation(
-  config: {
-  input: ValidateLocationInput;
-  headers?: Record<string, string>;
-}
-): Promise<ValidateLocationResult> {
-  const payload = {
-    action: "validate_location",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/run", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText, details: {} }],
-    };
-  }
-
-  const result = await response.json();
-  return result as ValidateLocationResult;
-}
-
-
-export type ValidateValidateLocationResult =
-  | { success: true }
-  | {
-      success: false;
-      errors: Array<{
-        type: string;
-        message: string;
-        field?: string;
-        fieldPath?: string;
-        details?: Record<string, any>;
-      }>;
-    };
-
-
-export async function validateValidateLocation(
-  config: {
-  input: ValidateLocationInput;
-  headers?: Record<string, string>;
-}
-): Promise<ValidateValidateLocationResult> {
-  const payload = {
-    action: "validate_location",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/validate", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText }],
-    };
-  }
-
-  const result = await response.json();
-  return result as ValidateValidateLocationResult;
 }
 
 
@@ -8650,11 +15603,14 @@ export async function createInvite<Fields extends CreateInviteFields>(
   input: CreateInviteInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<CreateInviteResult<Fields>> {
   const payload = {
     action: "create_invite",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8662,11 +15618,15 @@ export async function createInvite<Fields extends CreateInviteFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8698,11 +15658,13 @@ export async function validateCreateInvite(
   config: {
   input: CreateInviteInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateCreateInviteResult> {
   const payload = {
     action: "create_invite",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8710,11 +15672,15 @@ export async function validateCreateInvite(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8759,11 +15725,14 @@ export async function validateInvite<Fields extends ValidateInviteFields>(
   input: ValidateInviteInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateInviteResult<Fields>> {
   const payload = {
     action: "validate_invite",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8771,11 +15740,15 @@ export async function validateInvite<Fields extends ValidateInviteFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8807,11 +15780,13 @@ export async function validateValidateInvite(
   config: {
   input: ValidateInviteInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateValidateInviteResult> {
   const payload = {
     action: "validate_invite",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8819,11 +15794,15 @@ export async function validateValidateInvite(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8869,11 +15848,15 @@ export async function acceptInvite<Fields extends AcceptInviteFields>(
   input: AcceptInviteInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<AcceptInviteResult<Fields>> {
   const payload = {
     action: "accept_invite",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -8881,11 +15864,15 @@ export async function acceptInvite<Fields extends AcceptInviteFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8918,11 +15905,14 @@ export async function validateAcceptInvite(
   primaryKey: string;
   input: AcceptInviteInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateAcceptInviteResult> {
   const payload = {
     action: "accept_invite",
-    ...config
+    primaryKey: config.primaryKey,
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -8930,11 +15920,15 @@ export async function validateAcceptInvite(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -8948,251 +15942,31 @@ export async function validateAcceptInvite(
 }
 
 
-export type CreateAgentCodeInput = {
-  registrationCode: string;
-  expiresAt: UtcDateTime;
-  agentId: UUID;
+export type RequestDeviceApprovalInput = {
+  deviceId?: string | null;
+  deviceModel?: string | null;
+  deviceOsVersion?: string | null;
+  appVersion?: string | null;
+  fingerprintTemplateHash?: string | null;
+  agentId?: UUID | null;
 };
 
-export type CreateAgentCodeValidationErrors = {
-  registrationCode?: string[];
-  expiresAt?: string[];
-  agentId?: string[];
-};
-
-export type CreateAgentCodeFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
-
-type InferCreateAgentCodeResult<
-  Fields extends CreateAgentCodeFields,
-> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
-
-export type CreateAgentCodeResult<Fields extends CreateAgentCodeFields> = | { success: true; data: InferCreateAgentCodeResult<Fields> }
-| {
-    success: false;
-    errors: Array<{
-      type: string;
-      message: string;
-      fieldPath?: string;
-      details: Record<string, string>;
-    }>;
-  }
-;
-
-export async function createAgentCode<Fields extends CreateAgentCodeFields>(
-  config: {
-  input: CreateAgentCodeInput;
-  fields: Fields;
-  headers?: Record<string, string>;
-}
-): Promise<CreateAgentCodeResult<Fields>> {
-  const payload = {
-    action: "create_agent_code",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/run", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText, details: {} }],
-    };
-  }
-
-  const result = await response.json();
-  return result as CreateAgentCodeResult<Fields>;
-}
-
-
-export type ValidateCreateAgentCodeResult =
-  | { success: true }
-  | {
-      success: false;
-      errors: Array<{
-        type: string;
-        message: string;
-        field?: string;
-        fieldPath?: string;
-        details?: Record<string, any>;
-      }>;
-    };
-
-
-export async function validateCreateAgentCode(
-  config: {
-  input: CreateAgentCodeInput;
-  headers?: Record<string, string>;
-}
-): Promise<ValidateCreateAgentCodeResult> {
-  const payload = {
-    action: "create_agent_code",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/validate", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText }],
-    };
-  }
-
-  const result = await response.json();
-  return result as ValidateCreateAgentCodeResult;
-}
-
-
-export type ValidateAgentCodeInput = {
-  code: string;
-};
-
-export type ValidateAgentCodeValidationErrors = {
-  code?: string[];
-};
-
-export type ValidateAgentCodeFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
-
-type InferValidateAgentCodeResult<
-  Fields extends ValidateAgentCodeFields,
-> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields> | null;
-
-export type ValidateAgentCodeResult<Fields extends ValidateAgentCodeFields> = | { success: true; data: InferValidateAgentCodeResult<Fields> }
-| {
-    success: false;
-    errors: Array<{
-      type: string;
-      message: string;
-      fieldPath?: string;
-      details: Record<string, string>;
-    }>;
-  }
-;
-
-export async function validateAgentCode<Fields extends ValidateAgentCodeFields>(
-  config: {
-  input: ValidateAgentCodeInput;
-  fields: Fields;
-  headers?: Record<string, string>;
-}
-): Promise<ValidateAgentCodeResult<Fields>> {
-  const payload = {
-    action: "validate_agent_code",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/run", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText, details: {} }],
-    };
-  }
-
-  const result = await response.json();
-  return result as ValidateAgentCodeResult<Fields>;
-}
-
-
-export type ValidateValidateAgentCodeResult =
-  | { success: true }
-  | {
-      success: false;
-      errors: Array<{
-        type: string;
-        message: string;
-        field?: string;
-        fieldPath?: string;
-        details?: Record<string, any>;
-      }>;
-    };
-
-
-export async function validateValidateAgentCode(
-  config: {
-  input: ValidateAgentCodeInput;
-  headers?: Record<string, string>;
-}
-): Promise<ValidateValidateAgentCodeResult> {
-  const payload = {
-    action: "validate_agent_code",
-    ...config
-  };
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...config.headers,
-  };
-
-  const response = await fetch("/rpc/validate", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    return {
-      success: false,
-      errors: [{ type: "network", message: response.statusText }],
-    };
-  }
-
-  const result = await response.json();
-  return result as ValidateValidateAgentCodeResult;
-}
-
-
-export type BindDeviceInput = {
-  deviceId: string;
-  deviceModel?: string;
-  deviceOsVersion?: string;
-  appVersion?: string;
-  fingerprintTemplate: string;
-};
-
-export type BindDeviceValidationErrors = {
+export type RequestDeviceApprovalValidationErrors = {
   deviceId?: string[];
   deviceModel?: string[];
   deviceOsVersion?: string[];
   appVersion?: string[];
-  fingerprintTemplate?: string[];
+  fingerprintTemplateHash?: string[];
+  agentId?: string[];
 };
 
-export type BindDeviceFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+export type RequestDeviceApprovalFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
 
-type InferBindDeviceResult<
-  Fields extends BindDeviceFields,
+type InferRequestDeviceApprovalResult<
+  Fields extends RequestDeviceApprovalFields,
 > = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
 
-export type BindDeviceResult<Fields extends BindDeviceFields> = | { success: true; data: InferBindDeviceResult<Fields> }
+export type RequestDeviceApprovalResult<Fields extends RequestDeviceApprovalFields> = | { success: true; data: InferRequestDeviceApprovalResult<Fields> }
 | {
     success: false;
     errors: Array<{
@@ -9204,17 +15978,19 @@ export type BindDeviceResult<Fields extends BindDeviceFields> = | { success: tru
   }
 ;
 
-export async function bindDevice<Fields extends BindDeviceFields>(
+export async function requestDeviceApproval<Fields extends RequestDeviceApprovalFields>(
   config: {
-  primaryKey: UUID;
-  input: BindDeviceInput;
+  input: RequestDeviceApprovalInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
-): Promise<BindDeviceResult<Fields>> {
+): Promise<RequestDeviceApprovalResult<Fields>> {
   const payload = {
-    action: "bind_device",
-    ...config
+    action: "request_device_approval",
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -9222,11 +15998,15 @@ export async function bindDevice<Fields extends BindDeviceFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9236,11 +16016,11 @@ export async function bindDevice<Fields extends BindDeviceFields>(
   }
 
   const result = await response.json();
-  return result as BindDeviceResult<Fields>;
+  return result as RequestDeviceApprovalResult<Fields>;
 }
 
 
-export type ValidateBindDeviceResult =
+export type ValidateRequestDeviceApprovalResult =
   | { success: true }
   | {
       success: false;
@@ -9254,16 +16034,17 @@ export type ValidateBindDeviceResult =
     };
 
 
-export async function validateBindDevice(
+export async function validateRequestDeviceApproval(
   config: {
-  primaryKey: string;
-  input: BindDeviceInput;
+  input: RequestDeviceApprovalInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
-): Promise<ValidateBindDeviceResult> {
+): Promise<ValidateRequestDeviceApprovalResult> {
   const payload = {
-    action: "bind_device",
-    ...config
+    action: "request_device_approval",
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -9271,11 +16052,15 @@ export async function validateBindDevice(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9285,7 +16070,517 @@ export async function validateBindDevice(
   }
 
   const result = await response.json();
-  return result as ValidateBindDeviceResult;
+  return result as ValidateRequestDeviceApprovalResult;
+}
+
+
+export type SelfRegisterWithDeviceInput = {
+  agentName?: string | null;
+  agentPhone?: string | null;
+  agentEmail?: string | null;
+  employeeId?: string | null;
+  department?: string | null;
+  deviceId?: string | null;
+  deviceModel?: string | null;
+  deviceOsVersion?: string | null;
+  appVersion?: string | null;
+  fingerprintTemplateHash?: string | null;
+};
+
+export type SelfRegisterWithDeviceValidationErrors = {
+  agentName?: string[];
+  agentPhone?: string[];
+  agentEmail?: string[];
+  employeeId?: string[];
+  department?: string[];
+  deviceId?: string[];
+  deviceModel?: string[];
+  deviceOsVersion?: string[];
+  appVersion?: string[];
+  fingerprintTemplateHash?: string[];
+};
+
+export type SelfRegisterWithDeviceFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferSelfRegisterWithDeviceResult<
+  Fields extends SelfRegisterWithDeviceFields,
+> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
+
+export type SelfRegisterWithDeviceResult<Fields extends SelfRegisterWithDeviceFields> = | { success: true; data: InferSelfRegisterWithDeviceResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function selfRegisterWithDevice<Fields extends SelfRegisterWithDeviceFields>(
+  config: {
+  input: SelfRegisterWithDeviceInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<SelfRegisterWithDeviceResult<Fields>> {
+  const payload = {
+    action: "self_register_with_device",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as SelfRegisterWithDeviceResult<Fields>;
+}
+
+
+export type ValidateSelfRegisterWithDeviceResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateSelfRegisterWithDevice(
+  config: {
+  input: SelfRegisterWithDeviceInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateSelfRegisterWithDeviceResult> {
+  const payload = {
+    action: "self_register_with_device",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateSelfRegisterWithDeviceResult;
+}
+
+
+export type GetPendingApprovalsFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferGetPendingApprovalsResult<
+  Fields extends GetPendingApprovalsFields,
+> = Array<InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>>;
+
+export type GetPendingApprovalsResult<Fields extends GetPendingApprovalsFields> = | { success: true; data: InferGetPendingApprovalsResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function getPendingApprovals<Fields extends GetPendingApprovalsFields>(
+  config: {
+  fields: Fields;
+  filter?: FmmaAuthenticationDeviceRegistrationFilterInput;
+  sort?: string;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<GetPendingApprovalsResult<Fields>> {
+  const payload = {
+    action: "get_pending_approvals",
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as GetPendingApprovalsResult<Fields>;
+}
+
+
+export type ValidateGetPendingApprovalsResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateGetPendingApprovals(
+  config: {
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateGetPendingApprovalsResult> {
+  const payload = {
+    action: "get_pending_approvals"
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateGetPendingApprovalsResult;
+}
+
+
+export type ApproveDeviceInput = {
+  approvalNotes?: string;
+  approvedById: UUID;
+};
+
+export type ApproveDeviceValidationErrors = {
+  approvalNotes?: string[];
+  approvedById?: string[];
+};
+
+export type ApproveDeviceFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferApproveDeviceResult<
+  Fields extends ApproveDeviceFields,
+> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
+
+export type ApproveDeviceResult<Fields extends ApproveDeviceFields> = | { success: true; data: InferApproveDeviceResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function approveDevice<Fields extends ApproveDeviceFields>(
+  config: {
+  primaryKey: UUID;
+  input: ApproveDeviceInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ApproveDeviceResult<Fields>> {
+  const payload = {
+    action: "approve_device",
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ApproveDeviceResult<Fields>;
+}
+
+
+export type ValidateApproveDeviceResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateApproveDevice(
+  config: {
+  primaryKey: string;
+  input: ApproveDeviceInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateApproveDeviceResult> {
+  const payload = {
+    action: "approve_device",
+    primaryKey: config.primaryKey,
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateApproveDeviceResult;
+}
+
+
+export type RejectDeviceInput = {
+  rejectionReason: string;
+  approvedById: UUID;
+};
+
+export type RejectDeviceValidationErrors = {
+  rejectionReason?: string[];
+  approvedById?: string[];
+};
+
+export type RejectDeviceFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferRejectDeviceResult<
+  Fields extends RejectDeviceFields,
+> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
+
+export type RejectDeviceResult<Fields extends RejectDeviceFields> = | { success: true; data: InferRejectDeviceResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function rejectDevice<Fields extends RejectDeviceFields>(
+  config: {
+  primaryKey: UUID;
+  input: RejectDeviceInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<RejectDeviceResult<Fields>> {
+  const payload = {
+    action: "reject_device",
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as RejectDeviceResult<Fields>;
+}
+
+
+export type ValidateRejectDeviceResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateRejectDevice(
+  config: {
+  primaryKey: string;
+  input: RejectDeviceInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateRejectDeviceResult> {
+  const payload = {
+    action: "reject_device",
+    primaryKey: config.primaryKey,
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateRejectDeviceResult;
 }
 
 
@@ -9322,11 +16617,16 @@ export async function getAgentDevices<Fields extends GetAgentDevicesFields>(
   filter?: FmmaAuthenticationDeviceRegistrationFilterInput;
   sort?: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<GetAgentDevicesResult<Fields>> {
   const payload = {
     action: "get_agent_devices",
-    ...config
+    input: config.input,
+    fields: config.fields,
+    ...(config.filter && { filter: config.filter }),
+    ...(config.sort && { sort: config.sort })
   };
 
   const headers: Record<string, string> = {
@@ -9334,11 +16634,15 @@ export async function getAgentDevices<Fields extends GetAgentDevicesFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9370,11 +16674,13 @@ export async function validateGetAgentDevices(
   config: {
   input: GetAgentDevicesInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateGetAgentDevicesResult> {
   const payload = {
     action: "get_agent_devices",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -9382,11 +16688,15 @@ export async function validateGetAgentDevices(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9397,6 +16707,256 @@ export async function validateGetAgentDevices(
 
   const result = await response.json();
   return result as ValidateGetAgentDevicesResult;
+}
+
+
+export type CheckDeviceStatusInput = {
+  deviceId: string;
+};
+
+export type CheckDeviceStatusValidationErrors = {
+  deviceId?: string[];
+};
+
+export type CheckDeviceStatusFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferCheckDeviceStatusResult<
+  Fields extends CheckDeviceStatusFields,
+> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields> | null;
+
+export type CheckDeviceStatusResult<Fields extends CheckDeviceStatusFields> = | { success: true; data: InferCheckDeviceStatusResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function checkDeviceStatus<Fields extends CheckDeviceStatusFields>(
+  config: {
+  input: CheckDeviceStatusInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<CheckDeviceStatusResult<Fields>> {
+  const payload = {
+    action: "check_device_status",
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as CheckDeviceStatusResult<Fields>;
+}
+
+
+export type ValidateCheckDeviceStatusResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateCheckDeviceStatus(
+  config: {
+  input: CheckDeviceStatusInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateCheckDeviceStatusResult> {
+  const payload = {
+    action: "check_device_status",
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateCheckDeviceStatusResult;
+}
+
+
+export type UpdateAgentLocationInput = {
+  latitude: Decimal;
+  longitude: Decimal;
+};
+
+export type UpdateAgentLocationValidationErrors = {
+  latitude?: string[];
+  longitude?: string[];
+};
+
+export type UpdateAgentLocationFields = UnifiedFieldSelection<FmmaAuthenticationDeviceRegistrationResourceSchema>[];
+
+type InferUpdateAgentLocationResult<
+  Fields extends UpdateAgentLocationFields,
+> = InferResult<FmmaAuthenticationDeviceRegistrationResourceSchema, Fields>;
+
+export type UpdateAgentLocationResult<Fields extends UpdateAgentLocationFields> = | { success: true; data: InferUpdateAgentLocationResult<Fields> }
+| {
+    success: false;
+    errors: Array<{
+      type: string;
+      message: string;
+      fieldPath?: string;
+      details: Record<string, string>;
+    }>;
+  }
+;
+
+export async function updateAgentLocation<Fields extends UpdateAgentLocationFields>(
+  config: {
+  primaryKey: UUID;
+  input: UpdateAgentLocationInput;
+  fields: Fields;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<UpdateAgentLocationResult<Fields>> {
+  const payload = {
+    action: "update_agent_location",
+    primaryKey: config.primaryKey,
+    input: config.input,
+    fields: config.fields
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText, details: {} }],
+    };
+  }
+
+  const result = await response.json();
+  return result as UpdateAgentLocationResult<Fields>;
+}
+
+
+export type ValidateUpdateAgentLocationResult =
+  | { success: true }
+  | {
+      success: false;
+      errors: Array<{
+        type: string;
+        message: string;
+        field?: string;
+        fieldPath?: string;
+        details?: Record<string, any>;
+      }>;
+    };
+
+
+export async function validateUpdateAgentLocation(
+  config: {
+  primaryKey: string;
+  input: UpdateAgentLocationInput;
+  headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}
+): Promise<ValidateUpdateAgentLocationResult> {
+  const payload = {
+    action: "update_agent_location",
+    primaryKey: config.primaryKey,
+    input: config.input
+  };
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...config.headers,
+  };
+
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
+
+  if (!response.ok) {
+    return {
+      success: false,
+      errors: [{ type: "network", message: response.statusText }],
+    };
+  }
+
+  const result = await response.json();
+  return result as ValidateUpdateAgentLocationResult;
 }
 
 
@@ -9439,11 +16999,14 @@ export async function storeFingerprint<Fields extends StoreFingerprintFields>(
   input: StoreFingerprintInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<StoreFingerprintResult<Fields>> {
   const payload = {
     action: "store_fingerprint",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -9451,11 +17014,15 @@ export async function storeFingerprint<Fields extends StoreFingerprintFields>(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9487,11 +17054,13 @@ export async function validateStoreFingerprint(
   config: {
   input: StoreFingerprintInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateStoreFingerprintResult> {
   const payload = {
     action: "store_fingerprint",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -9499,11 +17068,15 @@ export async function validateStoreFingerprint(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9552,11 +17125,14 @@ export async function validateFingerprint<Fields extends ValidateFingerprintFiel
   input: ValidateFingerprintInput;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateFingerprintResult<Fields>> {
   const payload = {
     action: "validate_fingerprint",
-    ...config
+    input: config.input,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -9564,11 +17140,15 @@ export async function validateFingerprint<Fields extends ValidateFingerprintFiel
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9600,11 +17180,13 @@ export async function validateValidateFingerprint(
   config: {
   input: ValidateFingerprintInput;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateValidateFingerprintResult> {
   const payload = {
     action: "validate_fingerprint",
-    ...config
+    input: config.input
   };
 
   const headers: Record<string, string> = {
@@ -9612,11 +17194,15 @@ export async function validateValidateFingerprint(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9653,11 +17239,14 @@ export async function revokeDeviceAccess<Fields extends RevokeDeviceAccessFields
   primaryKey: UUID;
   fields: Fields;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<RevokeDeviceAccessResult<Fields>> {
   const payload = {
     action: "revoke_device_access",
-    ...config
+    primaryKey: config.primaryKey,
+    fields: config.fields
   };
 
   const headers: Record<string, string> = {
@@ -9665,11 +17254,15 @@ export async function revokeDeviceAccess<Fields extends RevokeDeviceAccessFields
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/run", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/run", fetchOptions);
 
   if (!response.ok) {
     return {
@@ -9701,11 +17294,13 @@ export async function validateRevokeDeviceAccess(
   config: {
   primaryKey: string;
   headers?: Record<string, string>;
+  fetchOptions?: RequestInit;
+  customFetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
 ): Promise<ValidateRevokeDeviceAccessResult> {
   const payload = {
     action: "revoke_device_access",
-    ...config
+    primaryKey: config.primaryKey
   };
 
   const headers: Record<string, string> = {
@@ -9713,11 +17308,15 @@ export async function validateRevokeDeviceAccess(
     ...config.headers,
   };
 
-  const response = await fetch("/rpc/validate", {
+  const fetchFunction = config.customFetch || fetch;
+  const fetchOptions: RequestInit = {
+    ...config.fetchOptions,
     method: "POST",
     headers,
     body: JSON.stringify(payload),
-  });
+  };
+
+  const response = await fetchFunction("/rpc/validate", fetchOptions);
 
   if (!response.ok) {
     return {

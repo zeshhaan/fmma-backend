@@ -69,10 +69,9 @@ defmodule Fmma.Facilities.School do
       public? true
       allow_nil? true
     end
-    
-    has_many :buildings, Fmma.Facilities.Building do
-      public? true
-    end
+
+    # Buildings come from the layout template, not directly from school
+    # This follows the business model: Template → Buildings → Zones → Rooms → Assets
   end
   
   identities do
@@ -81,7 +80,19 @@ defmodule Fmma.Facilities.School do
   end
   
   actions do
-    defaults [:read, :update, :destroy]
+    defaults [:update, :destroy]
+
+    read :read do
+      primary? true
+      pagination do
+        required? true
+        offset? true
+        keyset? true
+        countable true
+        default_limit 20
+        max_page_size 100
+      end
+    end
     
     create :create do
       accept [
@@ -132,6 +143,13 @@ defmodule Fmma.Facilities.School do
       argument :radius_km, :decimal, default: 1.0
       # Note: This would need PostGIS for proper geographic queries
       filter expr(latitude == ^arg(:latitude) and longitude == ^arg(:longitude))
+    end
+
+    read :school_for_inspection do
+      argument :id, :uuid, allow_nil?: false
+      filter expr(id == ^arg(:id))
+      get? true
+      # This action loads complete school data with hierarchy for mobile inspection
     end
     
     create :create_with_qr do

@@ -12,8 +12,20 @@ defmodule FmmaWeb.Router do
 
   pipeline :api do
     plug :accepts, ["json"]
+    plug CORSPlug, origin: [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:19006",
+      "http://192.168.1.78:3000",
+      "http://192.168.1.78:3001",
+      "http://192.168.1.78:4000",
+      "http://192.168.1.78:8081",  # Expo Metro bundler
+      "http://192.168.1.78:19006", # Expo web
+      "https://kenley-incorrupt-lily.ngrok-free.dev",  # Cloudflare tunnel
+      "*"  # Allow all origins for development
+    ]
   end
-  
+
   pipeline :graphql do
     plug :accepts, ["json"]
     plug AshGraphql.Plug
@@ -28,18 +40,20 @@ defmodule FmmaWeb.Router do
   # RPC Routes for TypeScript integration
   scope "/rpc", FmmaWeb do
     pipe_through :api
-    
+
+    options "/run", RpcController, :options
     post "/run", RpcController, :run
+    options "/validate", RpcController, :options
     post "/validate", RpcController, :validate
   end
-  
+
   # GraphQL Routes (commented out - using RPC as primary API)
   # scope "/api" do
   #   pipe_through :graphql
-  #   
+  #
   #   forward "/graphql", Absinthe.Plug,
   #     schema: FmmaWeb.Schema
-  #     
+  #
   #   if Application.compile_env(:fmma, :dev_routes) do
   #     forward "/graphiql", Absinthe.Plug.GraphiQL,
   #       schema: FmmaWeb.Schema,
@@ -62,10 +76,10 @@ defmodule FmmaWeb.Router do
       live_dashboard "/dashboard", metrics: FmmaWeb.Telemetry
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
-    
+
     # AshAdmin for data management during development
     import AshAdmin.Router
-    
+
     scope "/admin" do
       pipe_through :browser
       ash_admin "/", domains: [Fmma.Facilities, Fmma.Accounts, Fmma.Inspections]

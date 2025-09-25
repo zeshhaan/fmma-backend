@@ -42,13 +42,13 @@ defmodule Fmma.Accounts.User do
     # Basic user info
     attribute :email, :string, allow_nil?: false, public?: true
     attribute :password_hash, :string, allow_nil?: false, sensitive?: true
-    attribute :first_name, :string, allow_nil?: false, public?: true
-    attribute :last_name, :string, allow_nil?: false, public?: true
+    attribute :name, :string, allow_nil?: false, public?: true  # Full name for mobile compatibility
     attribute :phone, :string, public?: true
+
     
     # Role and organizational assignment
     attribute :role, :string, allow_nil?: false, public?: true
-    attribute :employee_id, :string, allow_nil?: false, public?: true
+    attribute :employee_id, :string, allow_nil?: true, public?: true
     attribute :department, :string, public?: true
     
     # Biometric authentication support
@@ -83,22 +83,33 @@ defmodule Fmma.Accounts.User do
   end
   
   actions do
-    defaults [:read, :create, :update, :destroy]
-    
+    defaults [:read, :update, :destroy]
+
+    create :create do
+      accept [
+        :name, :email, :phone, :role,
+        :employee_id, :department, :is_active, :password_hash,
+        :biometric_enabled
+      ]
+      primary? true
+    end
+
     read :by_role do
       argument :role, :string, allow_nil?: false
       filter expr(role == ^arg(:role))
     end
-    
+
     read :active_users do
       filter expr(is_active == true)
     end
   end
-  
-  
+
+
   validations do
     validate one_of(:role, ["director", "project_manager", "supervisor", "inspector"])
     validate match(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/)
-    validate match(:employee_id, ~r/^[A-Z0-9_]+$/)
+    validate match(:employee_id, ~r/^[A-Z0-9_]+$/) do
+      where [present(:employee_id)]
+    end
   end
 end
