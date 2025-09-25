@@ -21,6 +21,7 @@ defmodule Fmma.Authentication do
       rpc_action :request_device_approval, :request_device_approval
       rpc_action :self_register_with_device, :self_register_with_device
       rpc_action :get_pending_approvals, :pending_approvals
+      rpc_action :get_approved_agents, :approved_devices
       rpc_action :approve_device, :approve_device
       rpc_action :reject_device, :reject_device
       rpc_action :get_agent_devices, :by_agent

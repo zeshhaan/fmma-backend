@@ -21,6 +21,8 @@ defmodule Fmma.Inspections do
     resource Fmma.Inspections.TaskAssignment do
       rpc_action :list_task_assignments, :read
       rpc_action :create_task_assignment, :create
+      rpc_action :update_task_assignment, :update
+      rpc_action :delete_task_assignment, :destroy
       rpc_action :get_todays_tasks, :todays_tasks
       rpc_action :get_tasks_by_inspector, :by_inspector
       rpc_action :start_task, :start_inspection
