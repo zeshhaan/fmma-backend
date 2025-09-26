@@ -12,7 +12,27 @@ defmodule Fmma.Authentication.DeviceRegistration do
   use Ash.Resource,
     domain: Fmma.Authentication,
     data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer],
     extensions: [AshArchival.Resource, AshPaperTrail.Resource]
+
+  # Test role-based authorization with bypass
+  policies do
+    # Test 3: Admin bypass for all actions
+    bypass actor_attribute_equals(:role, "admin") do
+      authorize_if always()
+    end
+
+    # Allow directors and supervisors for pending_approvals
+    policy action(:pending_approvals) do
+      authorize_if actor_attribute_equals(:role, "director")
+      authorize_if actor_attribute_equals(:role, "supervisor")
+    end
+
+    # Allow self-registration (no actor needed)
+    policy action(:self_register_with_device) do
+      authorize_if always()
+    end
+  end
   
   postgres do
     table "device_registrations"

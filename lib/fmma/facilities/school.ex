@@ -7,7 +7,28 @@ defmodule Fmma.Facilities.School do
   use Ash.Resource,
     domain: Fmma.Facilities,
     data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource, AshArchival.Resource]
+
+  # FMMA role-based policies for school management
+  policies do
+    # Admin bypass for system administration
+    bypass actor_attribute_equals(:role, "admin") do
+      authorize_if always()
+    end
+
+    # All web management roles can manage schools
+    policy action_type([:read, :create, :update, :destroy]) do
+      authorize_if actor_attribute_equals(:role, "director")
+      authorize_if actor_attribute_equals(:role, "project_manager")
+      authorize_if actor_attribute_equals(:role, "supervisor")
+    end
+
+    # Inspector cannot access via web interface (mobile only)
+    policy action_type([:read, :create, :update, :destroy]) do
+      forbid_if actor_attribute_equals(:role, "inspector")
+    end
+  end
   
   postgres do
     table "schools"
